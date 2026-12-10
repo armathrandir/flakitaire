@@ -1,37 +1,32 @@
 /**
  * Classic Klondike Solitaire - Schnaps Edition
- * 
+ *
  * Features:
- * - 🥃 Custom Shot Glass Suits with Solitaire Alternating Rules:
- *     Color Team (Blue & Green):
- *       ♥ Hearts: Blue Ice Schnaps (Electric Blue with crystal sparkle)
- *       ♦ Diamonds: Green Peppermint Schnaps (Glowing Mint Green)
- *     Black Team (Two Distinct Black Shots):
- *       ♣ Clubs: Black Lakritz Schnaps (Silver-trimmed glass & jet black liquid)
- *       ♠ Spades: Black Herbal Schnaps (Gold-trimmed glass & dark amber-black liquid)
- *     Rule: Alternate between Black shots and Colored (Blue/Green) shots!
+ * - Classic Card Deck & Alternating Color Rules (Black ⇄ Red):
+ *     Black Suits: ♣ Clubs (Kreuz), ♠ Spades (Pik)
+ *     Red Suits:   ♥ Hearts (Herz), ♦ Diamonds (Karo)
+ *     Rule: Alternate between Black suits and Red suits!
+ * - Custom PNG Card Artwork & Ornate Card Back (Kartenbilder/)
  * - 🖱️ Right-Click Quick Sweep: Automatically moves all possible visible cards up to Foundations!
- * - 🌟 Guaranteed Solvable Mode (Rigged so every deal is 100% winnable!)
- * - Player Name Entry on Victory Modal with LocalStorage memory
+ * - 🌟 Optional Solvable Mode (excluded from high scores; standard Random mode is default)
+ * - Player Name Entry on Victory Modal with LocalStorage & Firebase Leaderboard
  * - Two Distinct Leaderboards: Draw 1 (Top 100) & Draw 3 (Top 100)
  * - Smart Candidate Generator + Fast Forward Heuristic Solver
- * - Curated Solvable Bank with Dynamic Suit & Color Permutations
  * - ⚡ Auto-Finish feature when all hidden cards are revealed
  * - ↺ Replay Deal button to restart the current layout
- * - Draw 1 and Draw 3 Modes (with authentic horizontal waste fanning)
- * - Custom Felt Themes (Emerald, Royal Navy, Burgundy, Slate, Deep Violet)
- * - Custom Artillery Card Back Theme (darkened & framed)
+ * - Draw 1 and Draw 3 Modes (with horizontal waste fanning)
+ * - Custom Felt Themes (Oak Tavern, Emerald, Royal Navy, Burgundy, Slate, Deep Violet)
  * - Drag & Drop, Click to Select, Double-Click Auto-Move
  * - Unlimited Undo & Smart Hints
- * - Web Audio Sound Effects & Confetti Win Celebration
+ * - Multi-track Tavern Folk Music, Foley Sound Effects & Confetti Win Celebration
  */
 
 // --- Constants & Config ---
 const SUITS = [
-  { name: 'clubs', title: 'Schwarzbier-Glas', color: 'dark', symbol: 'mug-dark' },
-  { name: 'spades', title: 'Dunkelgrünes Shotglas', color: 'dark', symbol: 'shot-darkgreen' },
-  { name: 'hearts', title: 'Pilsbier-Glas', color: 'light', symbol: 'mug-pils' },
-  { name: 'diamonds', title: 'Holunderschnaps-Shotglas', color: 'light', symbol: 'shot-holunder' }
+  { name: 'clubs', title: 'Kreuz', color: 'black', symbol: '♣' },
+  { name: 'spades', title: 'Pik', color: 'black', symbol: '♠' },
+  { name: 'hearts', title: 'Herz', color: 'red', symbol: '♥' },
+  { name: 'diamonds', title: 'Karo', color: 'red', symbol: '♦' }
 ];
 
 const RANKS = [
@@ -144,17 +139,17 @@ const TRANSLATIONS = {
     stockTitle: 'Klicken zum Ziehen',
     wasteTitle: 'Gezogene Karten',
     foundations: {
-      clubs: 'Schwarzbier-Glas Ablage',
-      spades: 'Dunkelgrüner Shot Ablage',
-      hearts: 'Pilsbier-Glas Ablage',
-      diamonds: 'Holunderschnaps Ablage'
+      clubs: 'Kreuz Ablage (♣)',
+      spades: 'Pik Ablage (♠)',
+      hearts: 'Herz Ablage (♥)',
+      diamonds: 'Karo Ablage (♦)'
     },
     legend: {
-      rulesTitle: '🍺🥃 <strong>Regeln: Wechselnde Farben (Dunkel ⇄ Hell):</strong>',
-      blackGlass: 'Schwarzbier-Glas (♣)',
-      blackDrop: 'Dunkelgrüner Shot (♠)',
-      greenDrop: 'Pilsbier-Glas (♥)',
-      greenGlass: 'Holunderschnaps (♦)',
+      rulesTitle: '🃏 <strong>Regeln: Wechselnde Farben (Schwarz ⇄ Rot):</strong>',
+      blackGlass: 'Kreuz (♣)',
+      blackDrop: 'Pik (♠)',
+      greenDrop: 'Herz (♥)',
+      greenGlass: 'Karo (♦)',
       sweepHint: '🖱️ <em>Rechtsklick</em>, <strong>⚡ Abräumen</strong> tippen oder Spielfeld doppeltippen zum Ablegen!'
     },
     courtTitles: {
@@ -163,10 +158,10 @@ const TRANSLATIONS = {
       13: 'KÖNIG'
     },
     suitTitles: {
-      clubs: 'Schwarzbier-Glas',
-      spades: 'Dunkelgrüner Shot',
-      hearts: 'Pilsbier-Glas',
-      diamonds: 'Holunderschnaps'
+      clubs: 'Kreuz',
+      spades: 'Pik',
+      hearts: 'Herz',
+      diamonds: 'Karo'
     },
     winModal: {
       badge: '🏆 PROST! GEWONNEN!',
@@ -303,17 +298,17 @@ const TRANSLATIONS = {
     stockTitle: 'Click to draw cards',
     wasteTitle: 'Drawn cards',
     foundations: {
-      clubs: 'Dark Beer Mug Foundation',
-      spades: 'Dark Green Shot Foundation',
-      hearts: 'Pilsner Beer Mug Foundation',
-      diamonds: 'Elderberry Shot Foundation'
+      clubs: 'Clubs Foundation (♣)',
+      spades: 'Spades Foundation (♠)',
+      hearts: 'Hearts Foundation (♥)',
+      diamonds: 'Diamonds Foundation (♦)'
     },
     legend: {
-      rulesTitle: '🍺🥃 <strong>Alternating Rules (Dark ⇄ Light):</strong>',
-      blackGlass: 'Dark Beer Mug (♣)',
-      blackDrop: 'Dark Green Shot (♠)',
-      greenDrop: 'Pilsner Beer Mug (♥)',
-      greenGlass: 'Elderberry Shot (♦)',
+      rulesTitle: '🃏 <strong>Alternating Rules (Black ⇄ Red):</strong>',
+      blackGlass: 'Clubs (♣)',
+      blackDrop: 'Spades (♠)',
+      greenDrop: 'Hearts (♥)',
+      greenGlass: 'Diamonds (♦)',
       sweepHint: '🖱️ <em>Right-click</em>, tap <strong>⚡ Sweep</strong>, or double-tap felt to auto-sweep cards to Foundations!'
     },
     courtTitles: {
@@ -322,10 +317,10 @@ const TRANSLATIONS = {
       13: 'KING'
     },
     suitTitles: {
-      clubs: 'Dark Beer Mug',
-      spades: 'Dark Green Shot',
-      hearts: 'Pilsner Beer Mug',
-      diamonds: 'Elderberry Shot'
+      clubs: 'Clubs',
+      spades: 'Spades',
+      hearts: 'Hearts',
+      diamonds: 'Diamonds'
     },
     winModal: {
       badge: '🏆 PROST! VICTORY!',
@@ -462,17 +457,17 @@ const TRANSLATIONS = {
     stockTitle: 'Clic para robar cartas',
     wasteTitle: 'Cartas robadas',
     foundations: {
-      clubs: 'Base de jarra de cerveza negra',
-      spades: 'Base de chupito verde oscuro',
-      hearts: 'Base de jarra de cerveza rubia',
-      diamonds: 'Base de chupito de saúco'
+      clubs: 'Base de Tréboles (♣)',
+      spades: 'Base de Picas (♠)',
+      hearts: 'Base de Corazones (♥)',
+      diamonds: 'Base de Diamantes (♦)'
     },
     legend: {
-      rulesTitle: '🍺🥃 <strong>Reglas de alternancia (Oscuro ⇄ Claro):</strong>',
-      blackGlass: 'Cerveza negra (♣)',
-      blackDrop: 'Chupito verde oscuro (♠)',
-      greenDrop: 'Cerveza rubia (♥)',
-      greenGlass: 'Chupito de saúco (♦)',
+      rulesTitle: '🃏 <strong>Reglas de alternancia (Negro ⇄ Rojo):</strong>',
+      blackGlass: 'Tréboles (♣)',
+      blackDrop: 'Picas (♠)',
+      greenDrop: 'Corazones (♥)',
+      greenGlass: 'Diamantes (♦)',
       sweepHint: '🖱️ <em>Clic derecho</em>, pulsa <strong>⚡ Recoger</strong> o doble toque al tapete para enviar a las bases!'
     },
     courtTitles: {
@@ -481,10 +476,10 @@ const TRANSLATIONS = {
       13: 'REY'
     },
     suitTitles: {
-      clubs: 'Jarra de cerveza negra',
-      spades: 'Chupito verde oscuro',
-      hearts: 'Jarra de cerveza rubia',
-      diamonds: 'Chupito de saúco'
+      clubs: 'Tréboles',
+      spades: 'Picas',
+      hearts: 'Corazones',
+      diamonds: 'Diamantes'
     },
     winModal: {
       badge: '🏆 ¡SALUD! ¡VICTORIA!',
@@ -621,17 +616,17 @@ const TRANSLATIONS = {
     stockTitle: 'Нажмите, чтобы взять карту',
     wasteTitle: 'Сброс',
     foundations: {
-      clubs: 'Дом тёмного пива',
-      spades: 'Дом тёмно-зелёного шота',
-      hearts: 'Дом светлого пива',
-      diamonds: 'Дом бузинного шота'
+      clubs: 'Дом Треф (♣)',
+      spades: 'Дом Пик (♠)',
+      hearts: 'Дом Червей (♥)',
+      diamonds: 'Дом Бубен (♦)'
     },
     legend: {
-      rulesTitle: '🍺🥃 <strong>Правило чередования (Тёмное ⇄ Светлое):</strong>',
-      blackGlass: 'Кружка тёмного пива (♣)',
-      blackDrop: 'Тёмно-зелёный шот (♠)',
-      greenDrop: 'Кружка светлого пива (♥)',
-      greenGlass: 'Бузинный шот (♦)',
+      rulesTitle: '🃏 <strong>Правило чередования (Чёрные ⇄ Красные):</strong>',
+      blackGlass: 'Трефы (♣)',
+      blackDrop: 'Пики (♠)',
+      greenDrop: 'Черви (♥)',
+      greenGlass: 'Бубны (♦)',
       sweepHint: '🖱️ <em>Правый клик</em>, кнопка <strong>⚡ Собрать</strong> или двойной тап по столу для автосбора в дом!'
     },
     courtTitles: {
@@ -640,10 +635,10 @@ const TRANSLATIONS = {
       13: 'КОРОЛЬ'
     },
     suitTitles: {
-      clubs: 'Кружка тёмного пива',
-      spades: 'Тёмно-зелёный шот',
-      hearts: 'Кружка светлого пива',
-      diamonds: 'Бузинный шот'
+      clubs: 'Трефы',
+      spades: 'Пики',
+      hearts: 'Черви',
+      diamonds: 'Бубны'
     },
     winModal: {
       badge: '🏆 НА ЗДОРОВЬЕ! ПОБЕДА!',
@@ -780,17 +775,17 @@ const TRANSLATIONS = {
     stockTitle: 'Klicka för att dra kort',
     wasteTitle: 'Draget kort',
     foundations: {
-      clubs: 'Bas för mörk ölsejdel',
-      spades: 'Bas för mörkgrön shot',
-      hearts: 'Bas för ljus ölsejdel',
-      diamonds: 'Bas för flädershot'
+      clubs: 'Klöver bas (♣)',
+      spades: 'Spader bas (♠)',
+      hearts: 'Hjärter bas (♥)',
+      diamonds: 'Ruter bas (♦)'
     },
     legend: {
-      rulesTitle: '🍺🥃 <strong>Regler: Växlande färger (Mörk ⇄ Ljus):</strong>',
-      blackGlass: 'Mörk ölsejdel (♣)',
-      blackDrop: 'Mörkgrön shot (♠)',
-      greenDrop: 'Ljus ölsejdel (♥)',
-      greenGlass: 'Flädershot (♦)',
+      rulesTitle: '🃏 <strong>Regler: Växlande färger (Svart ⇄ Röd):</strong>',
+      blackGlass: 'Klöver (♣)',
+      blackDrop: 'Spader (♠)',
+      greenDrop: 'Hjärter (♥)',
+      greenGlass: 'Ruter (♦)',
       sweepHint: '🖱️ <em>Högerklicka</em>, tryck <strong>⚡ Samla in</strong> eller dubbeltryck på filten för automatisk insamling!'
     },
     courtTitles: {
@@ -799,10 +794,10 @@ const TRANSLATIONS = {
       13: 'KUNG'
     },
     suitTitles: {
-      clubs: 'Mörk ölsejdel',
-      spades: 'Mörkgrön shot',
-      hearts: 'Ljus ölsejdel',
-      diamonds: 'Flädershot'
+      clubs: 'Klöver',
+      spades: 'Spader',
+      hearts: 'Hjärter',
+      diamonds: 'Ruter'
     },
     winModal: {
       badge: '🏆 SKÅL! SEGER!',
@@ -939,17 +934,17 @@ const TRANSLATIONS = {
     stockTitle: 'Clicca per pescare carte',
     wasteTitle: 'Carte pescate',
     foundations: {
-      clubs: 'Base boccale birra scura',
-      spades: 'Base cicchetto verde scuro',
-      hearts: 'Base boccale birra bionda',
-      diamonds: 'Base cicchetto sambuco'
+      clubs: 'Base Fiori (♣)',
+      spades: 'Base Picche (♠)',
+      hearts: 'Base Cuori (♥)',
+      diamonds: 'Base Quadri (♦)'
     },
     legend: {
-      rulesTitle: '🍺🥃 <strong>Regole: Colori alternati (Scuro ⇄ Chiaro):</strong>',
-      blackGlass: 'Birra scura (♣)',
-      blackDrop: 'Cicchetto verde scuro (♠)',
-      greenDrop: 'Birra bionda (♥)',
-      greenGlass: 'Cicchetto sambuco (♦)',
+      rulesTitle: '🃏 <strong>Regole: Colori alternati (Nero ⇄ Rosso):</strong>',
+      blackGlass: 'Fiori (♣)',
+      blackDrop: 'Picche (♠)',
+      greenDrop: 'Cuori (♥)',
+      greenGlass: 'Quadri (♦)',
       sweepHint: '🖱️ <em>Clic destro</em>, tocca <strong>⚡ Raccogli</strong> o doppio tocco sul tavolo per inviare alle basi!'
     },
     courtTitles: {
@@ -958,10 +953,10 @@ const TRANSLATIONS = {
       13: 'RE'
     },
     suitTitles: {
-      clubs: 'Boccale birra scura',
-      spades: 'Cicchetto verde scuro',
-      hearts: 'Boccale birra bionda',
-      diamonds: 'Cicchetto sambuco'
+      clubs: 'Fiori',
+      spades: 'Picche',
+      hearts: 'Cuori',
+      diamonds: 'Quadri'
     },
     winModal: {
       badge: '🏆 PROSIT! VITTORIA!',
@@ -1050,1070 +1045,85 @@ const TRANSLATIONS = {
   }
 };
 
-// --- Custom Schnaps & Beer SVG Generator (4 Suits) ---
-function getShotGlassSVG(suitName, size = 'small') {
-  const sizeClass = `shot-svg shot-svg-${size}`;
-  const uid = Math.random().toString(36).substr(2, 6);
+// --- Custom PNG Card Deck & Classic Suit Watermarks (Kartenbilder/) ---
+const CARD_BACK_IMAGE = 'Kartenbilder/00_Rueckseite.png';
 
-  switch (suitName) {
-    case 'clubs': // 🍺 GROSSES BIERGLAS MIT HENKEL (Schwarzbier)
-      return `
-        <svg class="${sizeClass}" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="sbGrad_${uid}" x1="4" y1="12" x2="22" y2="34" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#3b1b0b"/>
-              <stop offset="0.28" stop-color="#1f0c04"/>
-              <stop offset="0.7" stop-color="#0f0502"/>
-              <stop offset="1" stop-color="#050100"/>
-            </linearGradient>
-            <linearGradient id="sbFoam_${uid}" x1="12" y1="2.5" x2="12" y2="13" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#ffffff"/>
-              <stop offset="0.55" stop-color="#fef3c7"/>
-              <stop offset="1" stop-color="#f59e0b"/>
-            </linearGradient>
-            <linearGradient id="sbBase_${uid}" x1="4" y1="35" x2="22" y2="35" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#cbd5e1"/>
-              <stop offset="0.5" stop-color="#f8fafc"/>
-              <stop offset="1" stop-color="#64748b"/>
-            </linearGradient>
-          </defs>
-
-          <!-- Subtle Ground Shadow -->
-          <ellipse cx="13.5" cy="38.5" rx="9" ry="1.3" fill="rgba(0,0,0,0.22)"/>
-
-          <!-- Sturdy Molded Glass Handle (Henkel on right) -->
-          <path d="M21 12.5 C29.8 12.5, 30.2 29.2, 20.2 29.2 C26.2 28, 26.2 14.2, 21 14.8 Z" fill="rgba(255,255,255,0.38)" stroke="#475569" stroke-width="1.45" stroke-linejoin="round"/>
-          <path d="M22.5 14 C27.8 14.5, 28 27, 21.8 27.5" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.85"/>
-
-          <!-- Heavy Dimpled Glass Base -->
-          <path d="M4.5 32 L5.2 36 Q5.5 38.4 8.5 38.4 L17.5 38.4 Q20.5 38.4 20.8 36 L21.5 32 Z" fill="url(#sbBase_${uid})" stroke="#475569" stroke-width="1.15"/>
-          <ellipse cx="13" cy="36.2" rx="6.2" ry="0.9" fill="#ffffff" opacity="0.7"/>
-
-          <!-- Deep Roasted Schwarzbier Liquid Body -->
-          <path d="M3.8 11.2 L5.4 33.2 L20.6 33.2 L22.2 11.2 Z" fill="url(#sbGrad_${uid})"/>
-
-          <!-- Warm Mahogany Bottom Refraction Glow -->
-          <path d="M6.2 29 L19.8 29 L19.3 32.8 L6.7 32.8 Z" fill="#9a3412" opacity="0.45"/>
-
-          <!-- Outer Glass Mug Wall Outline -->
-          <path d="M3.2 11 L5.2 33 Q5.5 38.4 8.5 38.4 L17.5 38.4 Q20.5 38.4 20.8 33 L22.8 11 Z" fill="rgba(255,255,255,0.05)" stroke="#334155" stroke-width="1.45" stroke-linejoin="round"/>
-
-          <!-- Ruby Malt Edge Reflex -->
-          <line x1="19.8" y1="13" x2="18.4" y2="31.5" stroke="#b45309" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
-
-          <!-- Molded Glass Facet Flutes -->
-          <line x1="9" y1="13.5" x2="9.4" y2="31" stroke="rgba(255,255,255,0.26)" stroke-width="1"/>
-          <line x1="13.5" y1="13.5" x2="13.5" y2="31" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-          <line x1="17.5" y1="13.5" x2="17.1" y2="31" stroke="rgba(255,255,255,0.2)" stroke-width="0.9"/>
-
-          <!-- Crisp Left Specular Highlight Streak -->
-          <path d="M5.4 13 L6.8 31.2" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.95"/>
-
-          <!-- Rich Creamy Malt Foam Head -->
-          <path d="M2.2 11.2 C1.5 6.8, 6.2 4.5, 8.6 6.6 C10.6 3.2, 15.4 3.2, 17.8 5.6 C20 4.4, 24 6.6, 23.4 11.2 C21.8 13.8, 4.2 13.8, 2.2 11.2 Z" fill="url(#sbFoam_${uid})" stroke="#b45309" stroke-width="0.95" stroke-linejoin="round"/>
-          <path d="M4.2 9.5 Q 8.5 11.5 13.5 10.5 Q 18.5 9.5 21.5 10.8" stroke="rgba(180,83,9,0.35)" stroke-width="0.8" fill="none" stroke-linecap="round"/>
-          <circle cx="7" cy="7.2" r="1.5" fill="#ffffff" opacity="0.9"/>
-          <circle cx="13" cy="5.4" r="1.9" fill="#ffffff" opacity="0.95"/>
-          <circle cx="18.6" cy="6.8" r="1.4" fill="#ffffff" opacity="0.85"/>
-        </svg>
-      `;
-
-    case 'spades': // 🥃 KLEINES SHOTGLAS (Dunkelgrün, kurz vor schwarz)
-      return `
-        <svg class="${sizeClass}" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="dgGrad_${uid}" x1="10" y1="17" x2="22" y2="34" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#143d22"/>
-              <stop offset="0.35" stop-color="#092111"/>
-              <stop offset="0.75" stop-color="#041208"/>
-              <stop offset="1" stop-color="#010603"/>
-            </linearGradient>
-            <linearGradient id="dgBase_${uid}" x1="10" y1="33" x2="22" y2="33" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#64748b"/>
-              <stop offset="0.5" stop-color="#cbd5e1"/>
-              <stop offset="1" stop-color="#334155"/>
-            </linearGradient>
-          </defs>
-
-          <!-- Subtle Ground Shadow -->
-          <ellipse cx="16" cy="36.6" rx="6.2" ry="1" fill="rgba(0,0,0,0.22)"/>
-
-          <!-- Heavy Crystal Shot Base -->
-          <path d="M10.9 30.5 L11.4 33.8 Q11.5 36.2 13.6 36.2 L18.4 36.2 Q20.5 36.2 20.6 33.8 L21.1 30.5 Z" fill="url(#dgBase_${uid})" stroke="#1e293b" stroke-width="0.9"/>
-          <ellipse cx="16" cy="34.4" rx="3.8" ry="0.65" fill="#ffffff" opacity="0.65"/>
-
-          <!-- Deep Forest-Black Herbal Schnaps Liquid -->
-          <path d="M10.1 18.6 L11.4 31.8 L20.6 31.8 L21.9 18.6 Z" fill="url(#dgGrad_${uid})"/>
-
-          <!-- Emerald Bottom Refraction -->
-          <path d="M11.6 29.2 L20.4 29.2 L20.1 31.6 L11.9 31.6 Z" fill="#15803d" opacity="0.45"/>
-
-          <!-- Tapered Shot Glass Body -->
-          <path d="M9 14 L11 33.2 Q11.2 36.2 13.6 36.2 L18.4 36.2 Q20.8 36.2 21 33.2 L23 14 Z" fill="rgba(255,255,255,0.08)" stroke="#334155" stroke-width="1.35" stroke-linejoin="round"/>
-
-          <!-- Liquid Surface Meniscus -->
-          <ellipse cx="16" cy="18.6" rx="5.9" ry="1.55" fill="#144526" stroke="#05180c" stroke-width="0.7"/>
-          <path d="M11.5 18.5 Q16 19.6 20.5 18.5" stroke="#4ade80" stroke-width="0.5" fill="none" opacity="0.55"/>
-
-          <!-- Subtle Bubble -->
-          <circle cx="17.6" cy="23.5" r="1.05" fill="#22c55e" opacity="0.55"/>
-
-          <!-- Specular Glass Highlights -->
-          <path d="M10.7 15.8 L12 31.2" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round"/>
-          <path d="M21.3 15.8 L20.1 30.5" stroke="rgba(255,255,255,0.4)" stroke-width="0.8" stroke-linecap="round"/>
-
-          <!-- Polished Glass Rim -->
-          <ellipse cx="16" cy="14" rx="7" ry="1.65" fill="rgba(255,255,255,0.28)" stroke="#475569" stroke-width="1.15"/>
-          <ellipse cx="16" cy="14" rx="6.2" ry="1.2" fill="none" stroke="#ffffff" stroke-width="0.75"/>
-        </svg>
-      `;
-
-    case 'hearts': // 🍺 GROSSES BIERGLAS (Pilsbier)
-      return `
-        <svg class="${sizeClass}" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="pilsGrad_${uid}" x1="4" y1="11" x2="22" y2="34" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#fef08a"/>
-              <stop offset="0.3" stop-color="#facc15"/>
-              <stop offset="0.72" stop-color="#eab308"/>
-              <stop offset="1" stop-color="#b45309"/>
-            </linearGradient>
-            <linearGradient id="pilsFoam_${uid}" x1="12" y1="2.5" x2="12" y2="13" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#ffffff"/>
-              <stop offset="0.68" stop-color="#f8fafc"/>
-              <stop offset="1" stop-color="#cbd5e1"/>
-            </linearGradient>
-            <linearGradient id="pilsBase_${uid}" x1="4" y1="35" x2="22" y2="35" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#e2e8f0"/>
-              <stop offset="0.5" stop-color="#ffffff"/>
-              <stop offset="1" stop-color="#94a3b8"/>
-            </linearGradient>
-          </defs>
-
-          <!-- Subtle Ground Shadow -->
-          <ellipse cx="13.5" cy="38.5" rx="9" ry="1.3" fill="rgba(0,0,0,0.2)"/>
-
-          <!-- Big Sturdy Mug Handle (Henkel on right) -->
-          <path d="M21 12.5 C29.8 12.5, 30.2 29.2, 20.2 29.2 C26.2 28, 26.2 14.2, 21 14.8 Z" fill="rgba(255,255,255,0.45)" stroke="#64748b" stroke-width="1.45" stroke-linejoin="round"/>
-          <path d="M22.5 14 C27.8 14.5, 28 27, 21.8 27.5" stroke="#ffffff" stroke-width="0.95" stroke-linecap="round" fill="none" opacity="0.9"/>
-
-          <!-- Heavy Molded Glass Base -->
-          <path d="M4.5 32 L5.2 36 Q5.5 38.4 8.5 38.4 L17.5 38.4 Q20.5 38.4 20.8 36 L21.5 32 Z" fill="url(#pilsBase_${uid})" stroke="#64748b" stroke-width="1.15"/>
-          <ellipse cx="13" cy="36.2" rx="6.2" ry="0.9" fill="#ffffff" opacity="0.85"/>
-
-          <!-- Golden Pilsner Liquid Body -->
-          <path d="M3.8 11.2 L5.4 33.2 L20.6 33.2 L22.2 11.2 Z" fill="url(#pilsGrad_${uid})"/>
-
-          <!-- Bright Amber Bottom Glow -->
-          <path d="M6.2 29.2 L19.8 29.2 L19.3 32.8 L6.7 32.8 Z" fill="#fef08a" opacity="0.5"/>
-
-          <!-- Glass Body Outline -->
-          <path d="M3.2 11 L5.2 33 Q5.5 38.4 8.5 38.4 L17.5 38.4 Q20.5 38.4 20.8 33 L22.8 11 Z" fill="rgba(255,255,255,0.08)" stroke="#9a3412" stroke-width="1.45" stroke-linejoin="round"/>
-
-          <!-- Rising Effervescent Carbonation Bubbles -->
-          <circle cx="8.2" cy="28" r="0.9" fill="#ffffff" opacity="0.9"/>
-          <circle cx="11.2" cy="22" r="0.75" fill="#ffffff" opacity="0.85"/>
-          <circle cx="15.2" cy="26.5" r="0.85" fill="#ffffff" opacity="0.9"/>
-          <circle cx="14" cy="17.5" r="0.65" fill="#ffffff" opacity="0.95"/>
-          <circle cx="18" cy="20.5" r="0.75" fill="#ffffff" opacity="0.85"/>
-
-          <!-- Molded Glass Facet Flutes -->
-          <line x1="9" y1="13.5" x2="9.4" y2="31" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
-          <line x1="13.5" y1="13.5" x2="13.5" y2="31" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-          <line x1="17.5" y1="13.5" x2="17.1" y2="31" stroke="rgba(255,255,255,0.35)" stroke-width="0.9"/>
-
-          <!-- Left Glass Specular Reflection Streak -->
-          <path d="M5.4 13 L6.8 31.2" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" opacity="0.98"/>
-
-          <!-- Pure Snow-White Foam Head (Cresting on top) -->
-          <path d="M2.2 11.2 C1.5 6.5, 6.2 4.3, 8.6 6.4 C10.6 3.0, 15.4 3.0, 17.8 5.4 C20 4.2, 24 6.4, 23.4 11.2 C21.8 13.8, 4.2 13.8, 2.2 11.2 Z" fill="url(#pilsFoam_${uid})" stroke="#64748b" stroke-width="0.95" stroke-linejoin="round"/>
-          <path d="M4.2 9.5 Q 8.5 11.5 13.5 10.5 Q 18.5 9.5 21.5 10.8" stroke="rgba(100,116,139,0.3)" stroke-width="0.8" fill="none" stroke-linecap="round"/>
-          <circle cx="7" cy="7" r="1.5" fill="#ffffff"/>
-          <circle cx="13" cy="5.2" r="1.9" fill="#ffffff"/>
-          <circle cx="18.6" cy="6.6" r="1.4" fill="#ffffff"/>
-        </svg>
-      `;
-
-    case 'diamonds': // 🥃 KLEINES SHOTGLAS (Holunderschnaps)
-      return `
-        <svg class="${sizeClass}" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="holunderGrad_${uid}" x1="10" y1="17" x2="22" y2="34" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#fef9c3"/>
-              <stop offset="0.38" stop-color="#fef08a"/>
-              <stop offset="0.78" stop-color="#facc15"/>
-              <stop offset="1" stop-color="#ca8a04"/>
-            </linearGradient>
-            <linearGradient id="holBase_${uid}" x1="10" y1="33" x2="22" y2="33" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#fef3c7"/>
-              <stop offset="0.5" stop-color="#ffffff"/>
-              <stop offset="1" stop-color="#d97706"/>
-            </linearGradient>
-          </defs>
-
-          <!-- Subtle Ground Shadow -->
-          <ellipse cx="16" cy="36.6" rx="6.2" ry="1" fill="rgba(0,0,0,0.18)"/>
-
-          <!-- Heavy Crystal Base -->
-          <path d="M10.9 30.5 L11.4 33.8 Q11.5 36.2 13.6 36.2 L18.4 36.2 Q20.5 36.2 20.6 33.8 L21.1 30.5 Z" fill="url(#holBase_${uid})" stroke="#b45309" stroke-width="0.9"/>
-          <ellipse cx="16" cy="34.4" rx="3.8" ry="0.65" fill="#ffffff" opacity="0.8"/>
-
-          <!-- Transparent Sun-Gold Elderflower Schnaps Liquid -->
-          <path d="M10.1 18.6 L11.4 31.8 L20.6 31.8 L21.9 18.6 Z" fill="url(#holunderGrad_${uid})" opacity="0.92"/>
-
-          <!-- Golden Honey Bottom Glow -->
-          <path d="M11.6 29.2 L20.4 29.2 L20.1 31.6 L11.9 31.6 Z" fill="#f59e0b" opacity="0.45"/>
-
-          <!-- Tapered Shot Glass Body -->
-          <path d="M9 14 L11 33.2 Q11.2 36.2 13.6 36.2 L18.4 36.2 Q20.8 36.2 21 33.2 L23 14 Z" fill="rgba(254,240,138,0.14)" stroke="#9a3412" stroke-width="1.35" stroke-linejoin="round"/>
-
-          <!-- Liquid Surface Meniscus -->
-          <ellipse cx="16" cy="18.6" rx="5.9" ry="1.55" fill="#fffbeb" stroke="#b45309" stroke-width="0.7"/>
-
-          <!-- Sparkling Dew Bubbles -->
-          <circle cx="17.5" cy="23.8" r="1.15" fill="#ffffff" opacity="0.95"/>
-          <circle cx="14.2" cy="27.5" r="0.8" fill="#ffffff" opacity="0.85"/>
-
-          <!-- Specular Reflections -->
-          <path d="M10.7 15.8 L12 31.2" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round"/>
-          <path d="M21.3 15.8 L20.1 30.5" stroke="rgba(255,255,255,0.55)" stroke-width="0.8" stroke-linecap="round"/>
-
-          <!-- Polished Rim -->
-          <ellipse cx="16" cy="14" rx="7" ry="1.65" fill="rgba(254,240,138,0.28)" stroke="#9a3412" stroke-width="1.15"/>
-          <ellipse cx="16" cy="14" rx="6.2" ry="1.2" fill="none" stroke="#ffffff" stroke-width="0.75"/>
-        </svg>
-      `;
-
-    default:
-      return '';
-  }
-}
-
-// --- Card Pip Layout Generator (1 to 10 Shot Glasses) ---
-function getPipsHTML(rankValue, suitName) {
-  const coordsMap = {
-    1: [{ x: 50, y: 50 }],
-    2: [{ x: 50, y: 22 }, { x: 50, y: 78 }],
-    3: [{ x: 50, y: 19 }, { x: 50, y: 50 }, { x: 50, y: 81 }],
-    4: [{ x: 26, y: 22 }, { x: 74, y: 22 }, { x: 26, y: 78 }, { x: 74, y: 78 }],
-    5: [{ x: 26, y: 20 }, { x: 74, y: 20 }, { x: 50, y: 50 }, { x: 26, y: 80 }, { x: 74, y: 80 }],
-    6: [{ x: 26, y: 20 }, { x: 74, y: 20 }, { x: 26, y: 50 }, { x: 74, y: 50 }, { x: 26, y: 80 }, { x: 74, y: 80 }],
-    7: [{ x: 26, y: 20 }, { x: 74, y: 20 }, { x: 50, y: 35 }, { x: 26, y: 50 }, { x: 74, y: 50 }, { x: 26, y: 80 }, { x: 74, y: 80 }],
-    8: [{ x: 26, y: 20 }, { x: 74, y: 20 }, { x: 50, y: 35 }, { x: 26, y: 50 }, { x: 74, y: 50 }, { x: 50, y: 65 }, { x: 26, y: 80 }, { x: 74, y: 80 }],
-    9: [{ x: 26, y: 16 }, { x: 74, y: 16 }, { x: 26, y: 38 }, { x: 74, y: 38 }, { x: 50, y: 50 }, { x: 26, y: 62 }, { x: 74, y: 62 }, { x: 26, y: 84 }, { x: 74, y: 84 }],
-    10: [{ x: 26, y: 16 }, { x: 74, y: 16 }, { x: 50, y: 27 }, { x: 26, y: 38 }, { x: 74, y: 38 }, { x: 26, y: 62 }, { x: 74, y: 62 }, { x: 50, y: 73 }, { x: 26, y: 84 }, { x: 74, y: 84 }]
-  };
-
-  const coords = coordsMap[rankValue] || [{ x: 50, y: 50 }];
-  const glassSvg = getShotGlassSVG(suitName, 'pip');
-
-  const pipsHtml = coords.map(pt => `
-    <div class="card-pip" style="left: ${pt.x}%; top: ${pt.y}%;">
-      ${glassSvg}
-    </div>
-  `).join('');
-
-  return `<div class="card-pips card-pips-${rankValue}">${pipsHtml}</div>`;
-}
-
-// --- Authentic Berliner Bild Court Card SVG Generator (Schnaps Edition) ---
-// Single-direction (ungespiegelt) classical royal portraits with rich gradients,
-// anatomical hands, fine woodcut-style shading, and prominent beverage vessels.
-const COURT_SUIT_THEMES = {
-  clubs: {
-    key: 'clubs',
-    color: '#1a1a1a',
-    isDark: true,
-    tunicK: '#166534',      // Deep forest emerald
-    tunicKDark: '#052e16',
-    mantleK: '#b91c1c',     // Royal crimson velvet
-    mantleKDark: '#7f1d1d',
-    bodiceQ: '#be123c',     // Rich ruby crimson
-    bodiceQDark: '#881337',
-    bowsQ: '#0284c7',       // Sapphire blue bows
-    doubletJ: '#1d4ed8',    // Royal sapphire doublet
-    doubletJDark: '#1e3a8a',
-    beretJ: '#15803d'       // Emerald velvet beret
-  },
-  spades: {
-    key: 'spades',
-    color: '#072210',
-    isDark: true,
-    tunicK: '#1d4ed8',      // Imperial sapphire blue
-    tunicKDark: '#1e3a8a',
-    mantleK: '#b91c1c',
-    mantleKDark: '#7f1d1d',
-    bodiceQ: '#15803d',     // Emerald velvet bodice
-    bodiceQDark: '#14532d',
-    bowsQ: '#dc2626',       // Crimson bows
-    doubletJ: '#15803d',    // Forest emerald doublet
-    doubletJDark: '#14532d',
-    beretJ: '#b91c1c'       // Crimson velvet beret
-  },
-  hearts: {
-    key: 'hearts',
-    color: '#b45309',
-    isDark: false,
-    tunicK: '#b91c1c',      // Crimson tunic
-    tunicKDark: '#7f1d1d',
-    mantleK: '#991b1b',
-    mantleKDark: '#450a0a',
-    bodiceQ: '#15803d',     // Emerald bodice
-    bodiceQDark: '#14532d',
-    bowsQ: '#e11d48',       // Rose-ruby bows
-    doubletJ: '#0369a1',    // Cerulean blue doublet
-    doubletJDark: '#0c4a6e',
-    beretJ: '#b91c1c'       // Crimson beret
-  },
-  diamonds: {
-    key: 'diamonds',
-    color: '#c25e00',
-    isDark: false,
-    tunicK: '#0369a1',      // Royal cerulean tunic
-    tunicKDark: '#0c4a6e',
-    mantleK: '#b91c1c',
-    mantleKDark: '#7f1d1d',
-    bodiceQ: '#1d4ed8',     // Sapphire bodice
-    bodiceQDark: '#1e3a8a',
-    bowsQ: '#f59e0b',       // Amber-gold bows
-    doubletJ: '#1d4ed8',    // Sapphire doublet
-    doubletJDark: '#1e3a8a',
-    beretJ: '#15803d'       // Emerald beret
-  }
+const CARD_SUIT_FILES = {
+  clubs: { base: 0, label: 'Kreuz' },
+  spades: { base: 13, label: 'Pik' },
+  hearts: { base: 26, label: 'Herz' },
+  diamonds: { base: 39, label: 'Karo' }
 };
 
-function getCourtEmblemSVG(suitKey) {
-  switch (suitKey) {
-    case 'clubs': // 🍺 Großes Bierglas mit Henkel (Schwarzbier)
-      return `
-        <g transform="scale(1.38) translate(-1, 0)">
-          <!-- Handle -->
-          <path d="M3.6 -0.8 C8.5 -0.8, 8.8 7.6, 3.2 7.6 C6.6 7, 6.6 0.4, 3.6 0.6 Z" fill="rgba(255,255,255,0.5)" stroke="#334155" stroke-width="0.9"/>
-          <!-- Heavy Base -->
-          <path d="M-5.2 7.6 L-4.8 9.6 Q-4.6 10.8 -2.5 10.8 L1.8 10.8 Q3.8 10.8 4 9.6 L4.4 7.6 Z" fill="#cbd5e1" stroke="#334155" stroke-width="0.7"/>
-          <!-- Dark Beer Liquid -->
-          <path d="M-5.4 -1.5 L-4.4 8.2 L3.6 8.2 L4.6 -1.5 Z" fill="#180802" stroke="#0f172a" stroke-width="0.8"/>
-          <line x1="2.4" y1="-0.5" x2="1.8" y2="7.2" stroke="#b45309" stroke-width="0.9" opacity="0.85"/>
-          <line x1="-1.2" y1="-0.5" x2="-1.2" y2="7.2" stroke="rgba(255,255,255,0.25)" stroke-width="0.7"/>
-          <path d="M-3.8 -0.4 L-3.1 7.2" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" opacity="0.95"/>
-          <!-- Creamy Foam Head -->
-          <path d="M-5.8 -1.4 C-6.4 -4.2, -3.2 -5.4, -1.2 -4.0 C0.4 -6.0, 3.4 -5.5, 4.2 -3.4 C5.5 -2.8, 5.5 -0.6, 4.4 -0.2 C3.2 1.0, -5.0 1.0, -5.8 -1.4 Z" fill="#fef3c7" stroke="#b45309" stroke-width="0.7"/>
-          <circle cx="-2.2" cy="-2.8" r="0.9" fill="#ffffff" opacity="0.9"/>
-          <circle cx="1.2" cy="-3.6" r="1.1" fill="#ffffff" opacity="0.95"/>
-        </g>
-      `;
+function getCardImagePath(suitName, rankValue) {
+  const suitMeta = CARD_SUIT_FILES[suitName] || CARD_SUIT_FILES.clubs;
+  let offset;
+  let token;
+  if (rankValue === 1) {
+    offset = 1;
+    token = 'A';
+  } else if (rankValue === 13) {
+    offset = 2;
+    token = 'K';
+  } else if (rankValue === 12) {
+    offset = 3;
+    token = 'D';
+  } else if (rankValue === 11) {
+    offset = 4;
+    token = 'B';
+  } else {
+    offset = 15 - rankValue;
+    token = String(rankValue);
+  }
+  const num = String(suitMeta.base + offset).padStart(2, '0');
+  return `Kartenbilder/${num}_${suitMeta.label}_${token}.png`;
+}
 
-    case 'spades': // 🥃 Kleines Shotglas dunkelgrün kurz vor schwarz
-      return `
-        <g transform="scale(1.02) translate(0, 1)">
-          <!-- Crystal Base -->
-          <path d="M-3.1 4.2 L-2.8 6.4 Q-2.7 7.5 0 7.5 Q2.7 7.5 2.8 6.4 L3.1 4.2 Z" fill="#64748b" stroke="#0f172a" stroke-width="0.65"/>
-          <!-- Dark Green Liquid -->
-          <path d="M-4.3 -5.2 L-3.0 5.0 L3.0 5.0 L4.3 -5.2 Z" fill="#05180c" stroke="#0f172a" stroke-width="0.85"/>
-          <path d="M-3.5 -3.0 L-2.6 4.4 L2.6 4.4 L3.5 -3.0 Z" fill="#092614"/>
-          <ellipse cx="0" cy="-3.0" rx="3.5" ry="1.0" fill="#144526" stroke="#041208" stroke-width="0.5"/>
-          <ellipse cx="0" cy="-5.2" rx="4.3" ry="1.25" fill="rgba(255,255,255,0.4)" stroke="#334155" stroke-width="0.7"/>
-          <line x1="-2.5" y1="-3.5" x2="-1.8" y2="4.0" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" opacity="0.95"/>
-        </g>
-      `;
+let cardImagesPreloaded = false;
+function preloadCardImages() {
+  if (cardImagesPreloaded || typeof Image === 'undefined') return;
+  cardImagesPreloaded = true;
+  const backImg = new Image();
+  backImg.src = CARD_BACK_IMAGE;
+  SUITS.forEach(s => {
+    for (let r = 1; r <= 13; r++) {
+      const img = new Image();
+      img.src = getCardImagePath(s.name, r);
+    }
+  });
+}
 
-    case 'hearts': // 🍺 Großes Bierglas mit Henkel (Pilsbier)
+function getClassicSuitSVG(suitName) {
+  const cls = `suit-svg-watermark suit-watermark-${suitName}`;
+  switch (suitName) {
+    case 'clubs':
       return `
-        <g transform="scale(1.38) translate(-1, 0)">
-          <!-- Handle -->
-          <path d="M3.6 -0.8 C8.5 -0.8, 8.8 7.6, 3.2 7.6 C6.6 7, 6.6 0.4, 3.6 0.6 Z" fill="rgba(255,255,255,0.55)" stroke="#475569" stroke-width="0.9"/>
-          <!-- Heavy Base -->
-          <path d="M-5.2 7.6 L-4.8 9.6 Q-4.6 10.8 -2.5 10.8 L1.8 10.8 Q3.8 10.8 4 9.6 L4.4 7.6 Z" fill="#e2e8f0" stroke="#475569" stroke-width="0.7"/>
-          <!-- Golden Pils Liquid -->
-          <path d="M-5.4 -1.5 L-4.4 8.2 L3.6 8.2 L4.6 -1.5 Z" fill="#facc15" stroke="#9a3412" stroke-width="0.8"/>
-          <circle cx="-1.5" cy="4.5" r="0.55" fill="#ffffff" opacity="0.9"/>
-          <circle cx="1.2" cy="2.5" r="0.5" fill="#ffffff" opacity="0.9"/>
-          <line x1="-1.2" y1="-0.5" x2="-1.2" y2="7.2" stroke="rgba(255,255,255,0.45)" stroke-width="0.7"/>
-          <path d="M-3.8 -0.4 L-3.1 7.2" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" opacity="0.95"/>
-          <!-- Snow-White Foam Head -->
-          <path d="M-5.8 -1.4 C-6.4 -4.2, -3.2 -5.4, -1.2 -4.0 C0.4 -6.0, 3.4 -5.5, 4.2 -3.4 C5.5 -2.8, 5.5 -0.6, 4.4 -0.2 C3.2 1.0, -5.0 1.0, -5.8 -1.4 Z" fill="#ffffff" stroke="#64748b" stroke-width="0.7"/>
-          <circle cx="-2.2" cy="-2.8" r="0.9" fill="#ffffff"/>
-          <circle cx="1.2" cy="-3.6" r="1.1" fill="#ffffff"/>
-        </g>
+        <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 7 C24.8 7 19.5 12.2 19.5 19 C19.5 22.1 20.8 24.9 22.9 26.9 C16.3 26.2 10.5 31.1 10.5 38 C10.5 44.5 15.6 49.5 22 49.5 C26.2 49.5 29.7 47.2 31.4 43.9 C30.8 49.3 28.1 54 24 57 L40 57 C35.9 54 33.2 49.3 32.6 43.9 C34.3 47.2 37.8 49.5 42 49.5 C48.4 49.5 53.5 44.5 53.5 38 C53.5 31.1 47.7 26.2 41.1 26.9 C43.2 24.9 44.5 22.1 44.5 19 C44.5 12.2 39.2 7 32 7 Z" fill="#181818" stroke="#e8d5a8" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
       `;
-
-    case 'diamonds': // 🥃 Kleines Shotglas transparent hell-gelb (Holunderschnaps)
+    case 'spades':
       return `
-        <g transform="scale(1.02) translate(0, 1)">
-          <!-- Crystal Base -->
-          <path d="M-3.1 4.2 L-2.8 6.4 Q-2.7 7.5 0 7.5 Q2.7 7.5 2.8 6.4 L3.1 4.2 Z" fill="#fef3c7" stroke="#9a3412" stroke-width="0.65"/>
-          <!-- Pale Golden Liquid -->
-          <path d="M-4.3 -5.2 L-3.0 5.0 L3.0 5.0 L4.3 -5.2 Z" fill="rgba(254,249,195,0.45)" stroke="#9a3412" stroke-width="0.85"/>
-          <path d="M-3.5 -2.8 L-2.6 4.4 L2.6 4.4 L3.5 -2.8 Z" fill="#fde047"/>
-          <ellipse cx="0" cy="-2.8" rx="3.5" ry="1.0" fill="#fffbeb" stroke="#ca8a04" stroke-width="0.5"/>
-          <ellipse cx="0" cy="-5.2" rx="4.3" ry="1.25" fill="rgba(255,255,255,0.5)" stroke="#9a3412" stroke-width="0.7"/>
-          <line x1="-2.5" y1="-3.5" x2="-1.8" y2="4.0" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" opacity="0.95"/>
-        </g>
+        <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 6 C23.5 16.5 10.5 27.5 10.5 38 C10.5 45 15.8 49.8 22 49.8 C26.3 49.8 29.7 47.5 31.3 44.2 C30.6 49.5 28 54 24 57.5 L40 57.5 C36 54 33.4 49.5 32.7 44.2 C34.3 47.5 37.7 49.8 42 49.8 C48.2 49.8 53.5 45 53.5 38 C53.5 27.5 40.5 16.5 32 6 Z" fill="#181818" stroke="#e8d5a8" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
       `;
-
+    case 'hearts':
+      return `
+        <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 55 C28 51.5 9 36.5 9 22.5 C9 14.5 15.2 9 22.5 9 C27 9 30.3 11.4 32 14.8 C33.7 11.4 37 9 41.5 9 C48.8 9 55 14.5 55 22.5 C55 36.5 36 51.5 32 55 Z" fill="#b71c1c" stroke="#f5d0a9" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+      `;
+    case 'diamonds':
+      return `
+        <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 6 C37 17.5 44.5 25 56 32 C44.5 39 37 46.5 32 58 C27 46.5 19.5 39 8 32 C19.5 25 27 17.5 32 6 Z" fill="#b71c1c" stroke="#f5d0a9" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+      `;
     default:
       return '';
   }
 }
-
-function renderKingFigureSVG(suit, uid) {
-  const emblem = getCourtEmblemSVG(suit.key || suit.name);
-
-  return `
-    <g>
-      <!-- Warm Portrait Halo Behind Bust -->
-      <ellipse cx="52" cy="70" rx="40" ry="54" fill="url(#auraGrad_${uid})"/>
-
-      <!-- Clip/Mask Path for Clean Portrait Base (Leaves Bottom-Right Index Unobstructed) -->
-      <clipPath id="kingClip_${uid}">
-        <path d="M 4 0 L 96 0 L 96 116 Q 96 134 68 135 L 22 135 Q 6 135 6 118 Z"/>
-      </clipPath>
-
-      <g clip-path="url(#kingClip_${uid})">
-        <!-- Broad Royal Crimson Velvet Mantle Draped Over Shoulders -->
-        <path d="M 10 136 C 8 102, 12 72, 26 62 L 74 62 C 88 72, 92 102, 90 136 Z" fill="url(#mantleGrad_${uid})" stroke="#1e1b18" stroke-width="1.15"/>
-        <!-- Deep Velvet Sleeve & Mantle Folds -->
-        <path d="M 15 82 C 13 100, 14 118, 16 135" stroke="${suit.mantleKDark}" stroke-width="2.0" fill="none" opacity="0.75"/>
-        <path d="M 21 90 C 19 106, 20 120, 22 135" stroke="#450a0a" stroke-width="1.2" fill="none" opacity="0.6"/>
-        <path d="M 85 82 C 87 100, 86 118, 84 135" stroke="${suit.mantleKDark}" stroke-width="2.0" fill="none" opacity="0.75"/>
-
-        <!-- Rich Brocaded Royal Tunic Chest -->
-        <path d="M 28 63 L 72 63 L 75 136 L 25 136 Z" fill="url(#tunicGrad_${uid})" stroke="#111827" stroke-width="1.1"/>
-        <!-- Ornate Vertical Gold Tapestry Band Down Center Chest -->
-        <rect x="46.5" y="64" width="7" height="72" fill="url(#goldVert_${uid})" stroke="#78350f" stroke-width="0.65"/>
-        <!-- Ribbed Brocade Texture Lines on Tunic -->
-        <line x1="40" y1="65" x2="39" y2="134" stroke="url(#goldVert_${uid})" stroke-width="1.2" opacity="0.85"/>
-        <line x1="60" y1="65" x2="61" y2="134" stroke="url(#goldVert_${uid})" stroke-width="1.2" opacity="0.85"/>
-        <!-- Horizontal Gold Bullion Frogging & Jeweled Clasps -->
-        <g stroke="url(#goldGrad_${uid})" stroke-width="2.3" stroke-linecap="round">
-          <path d="M 36 76 Q 50 79.5 64 76"/>
-          <path d="M 35 89 Q 50 92.5 65 89"/>
-          <path d="M 34 102 Q 50 105.5 66 102"/>
-          <path d="M 34 115 Q 50 118.5 66 115"/>
-        </g>
-        <g fill="#dc2626" stroke="#fef08a" stroke-width="0.65">
-          <circle cx="50" cy="77.5" r="2.0"/>
-          <circle cx="50" cy="90.5" r="2.0"/>
-          <circle cx="50" cy="103.5" r="2.0"/>
-          <circle cx="50" cy="116.5" r="2.0"/>
-        </g>
-
-        <!-- Wide, Plush Royal Ermine Fur Cape (Hermelinmantel) Over Shoulders -->
-        <path d="M 15 135 C 14 98, 17 70, 30 60 L 42 60 C 37 82, 36 108, 37 135 Z" fill="url(#ermineGrad_${uid})" stroke="#64748b" stroke-width="1.05"/>
-        <path d="M 85 135 C 86 98, 83 70, 70 60 L 58 60 C 63 82, 64 108, 63 135 Z" fill="url(#ermineGrad_${uid})" stroke="#64748b" stroke-width="1.05"/>
-        <!-- Authentic Black-Tipped Ermine Tails -->
-        <g fill="#0f172a">
-          <path d="M 25 71 L 23.5 77 L 25 75.8 L 26.5 77 Z"/><circle cx="25" cy="69.4" r="0.75"/>
-          <path d="M 32 83 L 30.5 89 L 32 87.8 L 33.5 89 Z"/><circle cx="32" cy="81.4" r="0.75"/>
-          <path d="M 23 96 L 21.5 102 L 23 100.8 L 24.5 102 Z"/><circle cx="23" cy="94.4" r="0.75"/>
-          <path d="M 31 112 L 29.5 118 L 31 116.8 L 32.5 118 Z"/><circle cx="31" cy="110.4" r="0.75"/>
-          <path d="M 75 71 L 73.5 77 L 75 75.8 L 76.5 77 Z"/><circle cx="75" cy="69.4" r="0.75"/>
-          <path d="M 68 83 L 66.5 89 L 68 87.8 L 69.5 89 Z"/><circle cx="68" cy="81.4" r="0.75"/>
-          <path d="M 77 96 L 75.5 102 L 77 100.8 L 78.5 102 Z"/><circle cx="77" cy="94.4" r="0.75"/>
-          <path d="M 69 112 L 67.5 118 L 69 116.8 L 70.5 118 Z"/><circle cx="69" cy="110.4" r="0.75"/>
-        </g>
-
-        <!-- Wavy Shoulder-Length Chestnut Hair Curls (Back Layer) -->
-        <g fill="url(#hairGrad_${uid})" stroke="#1c0a00" stroke-width="0.95">
-          <path d="M 35 28 C 25 33, 23 48, 27 62 C 31 66, 38 63, 39 56 C 35 48, 35 36, 35 28 Z"/>
-          <path d="M 65 28 C 75 33, 77 48, 73 62 C 69 66, 62 63, 61 56 C 65 48, 65 36, 65 28 Z"/>
-        </g>
-        <!-- Hair Highlight Waves -->
-        <path d="M 29 36 C 26 44, 27 53, 31 60 M 32 40 C 30 47, 31 54, 34 59" stroke="#b45309" stroke-width="0.85" fill="none" opacity="0.75" stroke-linecap="round"/>
-        <path d="M 71 36 C 74 44, 73 53, 69 60 M 68 40 C 70 47, 69 54, 66 59" stroke="#b45309" stroke-width="0.85" fill="none" opacity="0.75" stroke-linecap="round"/>
-
-        <!-- Crisp White Scalloped Lace Collar (Spitzenkragen) at Neckline -->
-        <path d="M 31 56 C 36 65, 44 68, 50 66 C 56 68, 64 65, 69 56 C 72 62, 64 71, 50 71 C 36 71, 28 62, 31 56 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.95"/>
-        <path d="M 35 61 Q 42 67 50 64 Q 58 67 65 61" stroke="#cbd5e1" stroke-width="0.8" fill="none"/>
-        <!-- Jeweled Collar Brooch -->
-        <ellipse cx="50" cy="63.5" rx="3.4" ry="2.5" fill="#dc2626" stroke="url(#goldGrad_${uid})" stroke-width="0.95"/>
-        <circle cx="50" cy="63.5" r="1.0" fill="#fef08a"/>
-
-        <!-- Large Sculpted Noble Head & Face (3/4 Royal Turn) -->
-        <path d="M 36.5 25 C 36.5 41, 39.5 53, 50 57.5 C 60.5 53, 63.5 41, 63.5 25 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.85"/>
-        <!-- Subtle Cheekbone & Temple Modeling -->
-        <path d="M 39 36 C 39 43, 41.5 48, 45 51" stroke="#ea580c" stroke-width="1.6" fill="none" opacity="0.22" stroke-linecap="round"/>
-        <path d="M 61 36 C 61 43, 58.5 48, 55 51" stroke="#ea580c" stroke-width="1.6" fill="none" opacity="0.22" stroke-linecap="round"/>
-        <circle cx="42.5" cy="40" r="3.4" fill="#ea580c" opacity="0.14"/>
-        <circle cx="57.5" cy="40" r="3.4" fill="#ea580c" opacity="0.14"/>
-
-        <!-- Realistic Proportional Human Eyes, Eyelids & Noble Brows -->
-        <g>
-          <!-- Viewer's Left Eye -->
-          <path d="M 40.2 34.5 Q 44.0 32.3 47.5 34.5 Q 44.0 36.4 40.2 34.5 Z" fill="#ffffff" stroke="#1e1b18" stroke-width="0.65"/>
-          <circle cx="44.2" cy="34.4" r="1.55" fill="#1e3a8a"/>
-          <circle cx="44.2" cy="34.4" r="0.75" fill="#0f172a"/>
-          <circle cx="43.7" cy="33.9" r="0.45" fill="#ffffff"/>
-          <path d="M 39.8 34.0 Q 44.0 31.8 47.9 34.2" stroke="#1e1b18" stroke-width="1.05" fill="none" stroke-linecap="round"/>
-          <path d="M 41.0 36.5 Q 44.0 37.3 46.8 36.3" stroke="#9a3412" stroke-width="0.5" fill="none" opacity="0.55"/>
-          <path d="M 39.5 31.4 Q 44.0 29.2 48.2 31.2" stroke="#3b1806" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-
-          <!-- Viewer's Right Eye -->
-          <path d="M 52.5 34.5 Q 56.0 32.3 59.8 34.5 Q 56.0 36.4 52.5 34.5 Z" fill="#ffffff" stroke="#1e1b18" stroke-width="0.65"/>
-          <circle cx="55.8" cy="34.4" r="1.55" fill="#1e3a8a"/>
-          <circle cx="55.8" cy="34.4" r="0.75" fill="#0f172a"/>
-          <circle cx="55.3" cy="33.9" r="0.45" fill="#ffffff"/>
-          <path d="M 52.1 34.2 Q 56.0 31.8 60.2 34.0" stroke="#1e1b18" stroke-width="1.05" fill="none" stroke-linecap="round"/>
-          <path d="M 53.2 36.3 Q 56.0 37.3 59.0 36.5" stroke="#9a3412" stroke-width="0.5" fill="none" opacity="0.55"/>
-          <path d="M 51.8 31.2 Q 56.0 29.2 60.5 31.4" stroke="#3b1806" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        </g>
-
-        <!-- Sculpted Classical Nose Bridge & Nostril Shading -->
-        <path d="M 49.3 31.5 L 48.8 40.8 Q 48.8 42.6 50.4 42.9 Q 52.0 42.6 52.5 41.5" stroke="#9a3412" stroke-width="1.05" fill="none" stroke-linecap="round"/>
-        <path d="M 50.5 32.5 L 50.2 40.5" stroke="#ffedd5" stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.8"/>
-        <path d="M 47.4 41.8 Q 48.8 43.0 50.2 42.5" stroke="#7c2d12" stroke-width="0.75" fill="none" stroke-linecap="round"/>
-
-        <!-- Full Sculpted Royal Beard & Sweeping Handlebar Mustache -->
-        <path d="M 39.5 47 C 37.5 54, 42 60, 48 61 L 50 59.5 L 52 61 C 58 60, 62.5 54, 60.5 47 Z" fill="url(#hairGrad_${uid})" stroke="#1c0a00" stroke-width="0.85"/>
-        <!-- Fine Beard Strand Highlights -->
-        <path d="M 43 50 C 43 54, 45 58, 47 59.5 M 50 49.5 L 50 59 M 57 50 C 57 54, 55 58, 53 59.5" stroke="#9a3412" stroke-width="0.75" fill="none" opacity="0.7"/>
-        <!-- Lower Lip Glimpse -->
-        <path d="M 47.2 46.8 Q 50 48.4 52.8 46.8" stroke="#be123c" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-        <!-- Regal Handlebar Mustache -->
-        <path d="M 38.5 45.2 C 42.5 48.2, 47.5 43.8, 50 45.2 C 52.5 43.8, 57.5 48.2, 61.5 45.2 C 59 49.2, 53.2 48.8, 50 47.0 C 46.8 48.8, 41 49.2, 38.5 45.2 Z" fill="url(#hairGrad_${uid})" stroke="#1c0a00" stroke-width="0.75"/>
-
-        <!-- Magnificent Imperial Bügelkrone (Crown) -->
-        <g>
-          <!-- Crimson Velvet Cap -->
-          <path d="M 33.5 23 C 31 11, 41 7.5, 50 12.5 C 59 7.5, 69 11, 66.5 23 Z" fill="url(#mantleGrad_${uid})" stroke="#450a0a" stroke-width="0.9"/>
-          <!-- Pearl-Studded Gold Arches -->
-          <path d="M 35.5 23 C 34 10.5, 43.5 7, 50 7 C 56.5 7, 66 10.5, 64.5 23" stroke="url(#goldGrad_${uid})" stroke-width="2.2" fill="none"/>
-          <line x1="50" y1="6.5" x2="50" y2="23" stroke="url(#goldGrad_${uid})" stroke-width="2.2"/>
-          <g fill="#ffffff" stroke="#94a3b8" stroke-width="0.35">
-            <circle cx="37" cy="15.5" r="0.9"/>
-            <circle cx="40.5" cy="11" r="0.9"/>
-            <circle cx="45" cy="8.2" r="0.9"/>
-            <circle cx="55" cy="8.2" r="0.9"/>
-            <circle cx="59.5" cy="11" r="0.9"/>
-            <circle cx="63" cy="15.5" r="0.9"/>
-            <circle cx="50" cy="11" r="0.85"/>
-            <circle cx="50" cy="15" r="0.85"/>
-          </g>
-          <!-- Ornate Golden Fleur Peaks -->
-          <path d="M 33 22 L 36.5 13 L 40.5 22 Z" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.7"/>
-          <path d="M 45.5 22 L 50 11 L 54.5 22 Z" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.7"/>
-          <path d="M 59.5 22 L 63.5 13 L 67 22 Z" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.7"/>
-          <!-- Heavy Jeweled Circlet Band -->
-          <rect x="32" y="21" width="36" height="6" rx="1.6" fill="url(#goldGrad_${uid})" stroke="#451a03" stroke-width="0.9"/>
-          <line x1="33.5" y1="22.3" x2="66.5" y2="22.3" stroke="#fef08a" stroke-width="0.7"/>
-          <circle cx="37" cy="24" r="1.45" fill="#dc2626" stroke="#451a03" stroke-width="0.45"/>
-          <circle cx="43.5" cy="24" r="1.5" fill="#16a34a" stroke="#451a03" stroke-width="0.45"/>
-          <polygon points="50,22 52,24 50,26 48,24" fill="#dc2626" stroke="#fef08a" stroke-width="0.5"/>
-          <circle cx="56.5" cy="24" r="1.5" fill="#16a34a" stroke="#451a03" stroke-width="0.45"/>
-          <circle cx="63" cy="24" r="1.45" fill="#dc2626" stroke="#451a03" stroke-width="0.45"/>
-          <!-- Globus Cruciger at Summit -->
-          <circle cx="50" cy="5.2" r="1.8" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.55"/>
-          <path d="M 50 1.2 L 50 4.0 M 48.2 2.5 L 51.8 2.5" stroke="#d97706" stroke-width="1.2" stroke-linecap="round"/>
-        </g>
-
-        <!-- Viewer's Right: Royal Sleeve, Lace Ruffle, Anatomical Hand & Golden Scepter -->
-        <g>
-          <!-- Scepter Shaft & Fleur Finial -->
-          <line x1="80" y1="28" x2="75" y2="136" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>
-          <line x1="80" y1="28" x2="75" y2="136" stroke="url(#goldGrad_${uid})" stroke-width="2.4" stroke-linecap="round"/>
-          <ellipse cx="78.8" cy="52" rx="3.2" ry="1.6" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.65"/>
-          <path d="M 80 28 C 74 24, 74 17, 77.5 15.5 C 77.5 20, 78.8 22.5, 80 24 C 81.2 22.5, 82.5 20, 82.5 15.5 C 86 17, 86 24, 80 28 Z" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.7"/>
-          <polygon points="80,11.5 83,19.5 80,24.5 77,19.5" fill="#dc2626" stroke="#fde047" stroke-width="0.55"/>
-          <circle cx="80" cy="10.5" r="1.4" fill="#fde047" stroke="#78350f" stroke-width="0.45"/>
-
-          <!-- Pleated White Lace Cuff & Gold Sleeve Trim -->
-          <path d="M 73 96 L 85 99 L 83 106 L 71 102 Z" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.7"/>
-          <path d="M 72 90 C 76 87, 82 88, 84 94 L 73 97 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
-          <!-- Sculpted Hand & Fingers Gripping Scepter -->
-          <path d="M 73 84 C 72 81.5, 75 79.5, 78.5 80.5 L 83 82.5 C 85 84, 84.5 91, 81.5 92.5 L 74.5 91.5 C 72 90, 72 86.5, 73 84 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.8"/>
-          <path d="M 75.5 83.2 L 82.5 84.2 M 75.2 86.2 L 82.5 87.2 M 75.0 89.0 L 81.5 89.8" stroke="#9a3412" stroke-width="0.7" stroke-linecap="round"/>
-          <path d="M 72.8 84 C 74.8 82, 77.8 82.5, 77.8 84.8 C 76.5 86.2, 74 86.2, 72.8 84 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.65"/>
-        </g>
-
-        <!-- Viewer's Left: Royal Orb/Shield, Sculpted Hand & Prominent Suit Drink -->
-        <g>
-          <!-- Imperial Blue & Gold Orb / Shield (Reichsapfel) -->
-          <circle cx="28" cy="110" r="15.5" fill="url(#goldGrad_${uid})" stroke="#451a03" stroke-width="1.2"/>
-          <circle cx="28" cy="110" r="12.5" fill="#1e3a8a" stroke="#fde047" stroke-width="0.85"/>
-          <!-- Jeweled Cross Band on Orb -->
-          <path d="M 15.5 110 Q 28 114 40.5 110" stroke="url(#goldGrad_${uid})" stroke-width="2.4" fill="none"/>
-          <path d="M 28 97.5 L 28 122.5" stroke="url(#goldGrad_${uid})" stroke-width="2.4"/>
-          <circle cx="28" cy="110" r="2.2" fill="#dc2626" stroke="#fef08a" stroke-width="0.5"/>
-
-          <!-- King's Right Hand & Lace Cuff Holding Suit Drink Above Orb -->
-          <path d="M 18 93 L 31 90 L 32 95 L 19 98 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
-          <path d="M 19.5 86.5 C 21 83.5, 30.5 83.5, 32 86.5 C 32.8 90.5, 29.8 93.5, 25.5 93 C 21 92.5, 18.8 89.5, 19.5 86.5 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.8"/>
-          <path d="M 22 86.5 L 29.5 86.2 M 22 89.2 L 29.5 89.0" stroke="#9a3412" stroke-width="0.65" stroke-linecap="round"/>
-          <!-- Golden Coaster / Salver -->
-          <ellipse cx="27" cy="83.5" rx="9" ry="2.3" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.8"/>
-          <!-- Large Prominent Suit Drink -->
-          <g transform="translate(27, 71)">
-            ${emblem}
-          </g>
-        </g>
-      </g>
-
-      <!-- Ornate Curved Gold Portrait Base Trim -->
-      <path d="M 6 118 Q 6 135 22 135 L 68 135 Q 96 134 96 116" stroke="url(#goldGrad_${uid})" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M 9 124 Q 12 132 24 132 L 66 132 Q 86 132 92 121" stroke="#78350f" stroke-width="0.7" fill="none" opacity="0.6"/>
-    </g>
-  `;
-}
-
-function renderQueenFigureSVG(suit, uid) {
-  const emblem = getCourtEmblemSVG(suit.key || suit.name);
-
-  return `
-    <g>
-      <!-- Warm Portrait Halo Behind Bust -->
-      <ellipse cx="52" cy="70" rx="40" ry="54" fill="url(#auraGrad_${uid})"/>
-
-      <clipPath id="queenClip_${uid}">
-        <path d="M 4 0 L 96 0 L 96 116 Q 96 134 68 135 L 22 135 Q 6 135 6 118 Z"/>
-      </clipPath>
-
-      <g clip-path="url(#queenClip_${uid})">
-        <!-- Flowing White Pleated Renaissance Veil & High Standing Medici Ruff Collar -->
-        <path d="M 22 68 C 18 40, 26 19, 37 18 L 63 18 C 74 19, 82 40, 78 68 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1.0"/>
-        <!-- Delicate Fan Pleats on Veil & Medici Ruff -->
-        <g stroke="#cbd5e1" stroke-width="0.75">
-          <line x1="23" y1="58" x2="37" y2="60"/>
-          <line x1="22" y1="49" x2="37" y2="53"/>
-          <line x1="24" y1="40" x2="38" y2="46"/>
-          <line x1="27" y1="31" x2="39" y2="39"/>
-          <line x1="77" y1="58" x2="63" y2="60"/>
-          <line x1="78" y1="49" x2="63" y2="53"/>
-          <line x1="76" y1="40" x2="62" y2="46"/>
-          <line x1="73" y1="31" x2="61" y2="39"/>
-        </g>
-
-        <!-- Royal Velvet Mantle Draped Over Shoulders -->
-        <path d="M 10 136 C 8 102, 13 74, 27 65 L 73 65 C 87 74, 92 102, 90 136 Z" fill="url(#mantleGrad_${uid})" stroke="#1e1b18" stroke-width="1.15"/>
-        <path d="M 16 84 C 14 102, 15 118, 17 135" stroke="${suit.mantleKDark}" stroke-width="1.8" fill="none" opacity="0.75"/>
-        <path d="M 84 84 C 86 102, 85 118, 83 135" stroke="${suit.mantleKDark}" stroke-width="1.8" fill="none" opacity="0.75"/>
-
-        <!-- Puffed & Slashed Renaissance Sleeves -->
-        <path d="M 27 66 C 14 70, 10 88, 15 106 L 31 100 Z" fill="url(#bodiceGrad_${uid})" stroke="#111827" stroke-width="1.0"/>
-        <path d="M 73 66 C 86 70, 90 88, 85 106 L 69 100 Z" fill="url(#bodiceGrad_${uid})" stroke="#111827" stroke-width="1.0"/>
-        <!-- White Silk Puffs on Sleeves -->
-        <ellipse cx="19" cy="83" rx="3.2" ry="8" fill="#ffffff" stroke="url(#goldGrad_${uid})" stroke-width="0.85" transform="rotate(14 19 83)"/>
-        <ellipse cx="81" cy="83" rx="3.2" ry="8" fill="#ffffff" stroke="url(#goldGrad_${uid})" stroke-width="0.85" transform="rotate(-14 81 83)"/>
-
-        <!-- Rich Gold-Embroidered Brocade Corset Bodice -->
-        <path d="M 28 66 L 72 66 L 74 136 L 26 136 Z" fill="url(#bodiceGrad_${uid})" stroke="#111827" stroke-width="1.1"/>
-        <!-- Gold Brocade Stays on Sides of Corset -->
-        <line x1="33" y1="68" x2="36" y2="135" stroke="url(#goldVert_${uid})" stroke-width="2.0"/>
-        <line x1="38" y1="70" x2="41" y2="135" stroke="url(#goldVert_${uid})" stroke-width="1.3"/>
-        <line x1="67" y1="68" x2="64" y2="135" stroke="url(#goldVert_${uid})" stroke-width="2.0"/>
-        <line x1="62" y1="70" x2="59" y2="135" stroke="url(#goldVert_${uid})" stroke-width="1.3"/>
-
-        <!-- Center Cream-Silk Stomacher Panel -->
-        <path d="M 38 66 Q 50 73 62 66 L 57 136 L 43 136 Z" fill="#fffbeb" stroke="url(#goldGrad_${uid})" stroke-width="1.3"/>
-
-        <!-- Graceful Neck, Décolletage & Jeweled Royal Necklace -->
-        <path d="M 35 64 Q 50 74 65 64 L 58 51 L 42 51 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.65"/>
-        <!-- Ruffled White Off-Shoulder Chemise Lace Trim (Like Authentic Berliner Bild) -->
-        <path d="M 27 66 C 32 73, 41 76, 50 75 C 59 76, 68 73, 73 66 C 74 72, 63 80, 50 80 C 37 80, 26 72, 27 66 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
-        <path d="M 31 70 Q 40 76 50 74 Q 60 76 69 70" stroke="#cbd5e1" stroke-width="0.8" fill="none"/>
-
-        <!-- Iconic Berliner Bild Ribbon Bows (Schleifen) Down the Bodice & Shoulder Trim -->
-        <g fill="${suit.bowsQ}" stroke="#0f172a" stroke-width="0.65">
-          <!-- Shoulder Bows -->
-          <path d="M 33 69 L 27 65 C 26 68, 26 70, 28 72 Z"/>
-          <path d="M 33 69 L 38 67 C 39 69, 38 71, 37 73 Z"/>
-          <circle cx="33" cy="69" r="1.5" fill="#fde047"/>
-
-          <path d="M 67 69 L 62 67 C 61 69, 62 71, 63 73 Z"/>
-          <path d="M 67 69 L 73 65 C 74 68, 74 70, 72 72 Z"/>
-          <circle cx="67" cy="69" r="1.5" fill="#fde047"/>
-
-          <!-- Center Stomacher Bows -->
-          <path d="M 50 76 L 41 71.5 C 39.5 74.5, 39.5 77.5, 41 80.5 Z"/>
-          <path d="M 50 76 L 59 71.5 C 60.5 74.5, 60.5 77.5, 59 80.5 Z"/>
-          <circle cx="50" cy="76" r="1.9" fill="#fde047"/>
-
-          <path d="M 50 90 L 42 86 C 40.8 88.5, 40.8 91.5, 42 94 Z"/>
-          <path d="M 50 90 L 58 86 C 59.2 88.5, 59.2 91.5, 58 94 Z"/>
-          <circle cx="50" cy="90" r="1.8" fill="#fde047"/>
-
-          <path d="M 50 104 L 42.5 100.2 C 41.5 102.5, 41.5 105.5, 42.5 107.8 Z"/>
-          <path d="M 50 104 L 57.5 100.2 C 58.5 102.5, 58.5 105.5, 57.5 107.8 Z"/>
-          <circle cx="50" cy="104" r="1.8" fill="#fde047"/>
-
-          <path d="M 50 118 L 43 114.5 C 42 116.5, 42 119.5, 43 121.5 Z"/>
-          <path d="M 50 118 L 57 114.5 C 58 116.5, 58 119.5, 57 121.5 Z"/>
-          <circle cx="50" cy="118" r="1.8" fill="#fde047"/>
-        </g>
-
-        <!-- Royal Gold Choker & Jeweled Pendant on Décolletage -->
-        <path d="M 40.5 58 Q 50 64.5 59.5 58" stroke="url(#goldGrad_${uid})" stroke-width="2.2" fill="none"/>
-        <ellipse cx="50" cy="63.5" rx="2.8" ry="3.2" fill="${suit.bowsQ}" stroke="url(#goldGrad_${uid})" stroke-width="0.9"/>
-        <circle cx="49.3" cy="62.7" r="0.7" fill="#ffffff" opacity="0.85"/>
-
-        <!-- Sculpted Wavy Renaissance Coiffure Framing Face -->
-        <g fill="url(#hairGrad_${uid})" stroke="#1c0a00" stroke-width="0.95">
-          <path d="M 36 24 C 27 26, 26 42, 33 48 C 36 49, 38.5 45, 38.5 38 Z"/>
-          <path d="M 64 24 C 73 26, 74 42, 67 48 C 64 49, 61.5 45, 61.5 38 Z"/>
-        </g>
-        <!-- Warm Chestnut Hair Highlights & Pearl Hairpins -->
-        <path d="M 31 30 C 29 36, 30 42, 34 45 M 69 30 C 71 36, 70 42, 66 45" stroke="#b45309" stroke-width="0.85" fill="none" stroke-linecap="round" opacity="0.8"/>
-        <g fill="#ffffff" stroke="#94a3b8" stroke-width="0.35">
-          <circle cx="31.5" cy="33" r="1.0"/>
-          <circle cx="31.0" cy="38.5" r="1.0"/>
-          <circle cx="68.5" cy="33" r="1.0"/>
-          <circle cx="69.0" cy="38.5" r="1.0"/>
-        </g>
-        <!-- Pearl Drop Earrings -->
-        <circle cx="36.2" cy="45.5" r="1.65" fill="#ffffff" stroke="#94a3b8" stroke-width="0.45"/>
-        <circle cx="63.8" cy="45.5" r="1.65" fill="#ffffff" stroke="#94a3b8" stroke-width="0.45"/>
-
-        <!-- Graceful Sculpted Queen Portrait Face -->
-        <path d="M 37.5 24 C 37.5 40, 41 51, 50 54.5 C 59 51, 62.5 40, 62.5 24 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.8"/>
-        <!-- Soft Rosy Overlay for Delicate Complexion -->
-        <path d="M 38 24 C 38 40, 41.5 50.5, 50 54 C 58.5 50.5, 62 40, 62 24 Z" fill="url(#skinQueen_${uid})" opacity="0.55"/>
-        <!-- Center-Parted Rich Chestnut Hair Framing Forehead -->
-        <path d="M 36.5 30 C 37.5 19, 45.5 18.5, 50 23.5 C 54.5 18.5, 62.5 19, 63.5 30 C 59.5 24, 53 23.5, 50 26.2 C 47 23.5, 40.5 24, 36.5 30 Z" fill="url(#hairGrad_${uid})" stroke="#1c0a00" stroke-width="0.8"/>
-
-        <!-- Soft Cheek Blush & Subtle Chin Modeling -->
-        <circle cx="42.5" cy="39.5" r="3.4" fill="#e11d48" opacity="0.16"/>
-        <circle cx="57.5" cy="39.5" r="3.4" fill="#e11d48" opacity="0.16"/>
-        <path d="M 47.2 50.8 Q 50 52.2 52.8 50.8" stroke="#c2410c" stroke-width="0.7" fill="none" opacity="0.45" stroke-linecap="round"/>
-
-        <!-- Expressive Almond Eyes, Curved Lashes & Arched Brows -->
-        <g>
-          <!-- Left Eye -->
-          <path d="M 40.8 34.2 Q 44.2 32.0 47.6 34.2 Q 44.2 36.0 40.8 34.2 Z" fill="#ffffff" stroke="#1e1b18" stroke-width="0.6"/>
-          <circle cx="44.3" cy="34.1" r="1.5" fill="#1e3a8a"/>
-          <circle cx="44.3" cy="34.1" r="0.7" fill="#0f172a"/>
-          <circle cx="43.8" cy="33.6" r="0.42" fill="#ffffff"/>
-          <path d="M 40.3 33.8 Q 44.2 31.5 48.0 34.0" stroke="#1e1b18" stroke-width="1.05" fill="none" stroke-linecap="round"/>
-          <path d="M 40.2 31.0 Q 44.2 28.8 48.2 30.8" stroke="#3b1806" stroke-width="1.25" fill="none" stroke-linecap="round"/>
-
-          <!-- Right Eye -->
-          <path d="M 52.4 34.2 Q 55.8 32.0 59.2 34.2 Q 55.8 36.0 52.4 34.2 Z" fill="#ffffff" stroke="#1e1b18" stroke-width="0.6"/>
-          <circle cx="55.7" cy="34.1" r="1.5" fill="#1e3a8a"/>
-          <circle cx="55.7" cy="34.1" r="0.7" fill="#0f172a"/>
-          <circle cx="55.2" cy="33.6" r="0.42" fill="#ffffff"/>
-          <path d="M 52.0 34.0 Q 55.8 31.5 59.7 33.8" stroke="#1e1b18" stroke-width="1.05" fill="none" stroke-linecap="round"/>
-          <path d="M 51.8 30.8 Q 55.8 28.8 59.8 31.0" stroke="#3b1806" stroke-width="1.25" fill="none" stroke-linecap="round"/>
-        </g>
-
-        <!-- Sculpted Nose & Classic Rosebud Lips -->
-        <path d="M 49.5 31.5 L 49.0 40.2 Q 49.2 41.8 50.6 42.0" stroke="#9a3412" stroke-width="0.95" fill="none" stroke-linecap="round"/>
-        <path d="M 50.5 32.5 L 50.2 39.8" stroke="#ffffff" stroke-width="0.75" fill="none" stroke-linecap="round" opacity="0.8"/>
-        <path d="M 46.2 45.8 C 47.8 44.3, 49.2 44.8, 50 45.3 C 50.8 44.8, 52.2 44.3, 53.8 45.8 C 52.2 48.2, 47.8 48.2, 46.2 45.8 Z" fill="#be123c" stroke="#881337" stroke-width="0.55"/>
-        <path d="M 46.6 45.9 Q 50 46.7 53.4 45.9" stroke="#881337" stroke-width="0.6" fill="none"/>
-
-        <!-- Golden Floral Diadem Crown & Emerald Plume -->
-        <path d="M 35 21 C 30 11, 37 5.5, 41 6.5 C 41.5 11.5, 39.5 16.5, 38.5 20 Z" fill="#10b981" stroke="#065f46" stroke-width="0.75"/>
-        <path d="M 35 22.5 Q 50 17.5 65 22.5 L 63.5 18 Q 50 13.5 36.5 18 Z" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.85"/>
-        <polygon points="39.5,18 42,10.5 44.5,18" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.6"/>
-        <polygon points="47,16.5 50,8 53,16.5" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.6"/>
-        <polygon points="55.5,18 58,10.5 60.5,18" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.6"/>
-        <circle cx="42" cy="9.8" r="1.1" fill="#ffffff" stroke="#94a3b8" stroke-width="0.35"/>
-        <circle cx="50" cy="7.2" r="1.3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.35"/>
-        <circle cx="58" cy="9.8" r="1.1" fill="#ffffff" stroke="#94a3b8" stroke-width="0.35"/>
-        <circle cx="50" cy="18.2" r="1.45" fill="#dc2626"/>
-        <circle cx="43" cy="19" r="1.2" fill="#0284c7"/>
-        <circle cx="57" cy="19" r="1.2" fill="#0284c7"/>
-
-        <!-- Viewer's Right: Graceful Forearm, Lace Cuff & Blooming Tudor Rose -->
-        <g>
-          <!-- Rose Stem & Leaves -->
-          <path d="M 72 104 C 75 88, 78 75, 79 63" stroke="#15803d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <path d="M 76.5 78 C 70.5 76, 69.5 70.5, 74.5 70.5 C 77 72, 77.5 75.5, 76.5 78 Z" fill="#16a34a" stroke="#14532d" stroke-width="0.6"/>
-          <path d="M 78 72 C 84 70, 85 64.5, 80 64.5 C 78 66, 77.5 69.5, 78 72 Z" fill="#16a34a" stroke="#14532d" stroke-width="0.6"/>
-          <!-- Multi-Petaled Tudor Rose Blossom -->
-          <g transform="translate(79, 59)">
-            <circle cx="0" cy="-4.0" r="3.1" fill="#e11d48" stroke="#881337" stroke-width="0.6"/>
-            <circle cx="3.8" cy="-1.2" r="3.1" fill="#e11d48" stroke="#881337" stroke-width="0.6"/>
-            <circle cx="2.4" cy="3.2" r="3.1" fill="#e11d48" stroke="#881337" stroke-width="0.6"/>
-            <circle cx="-2.4" cy="3.2" r="3.1" fill="#e11d48" stroke="#881337" stroke-width="0.6"/>
-            <circle cx="-3.8" cy="-1.2" r="3.1" fill="#e11d48" stroke="#881337" stroke-width="0.6"/>
-            <circle cx="0" cy="0" r="3.3" fill="#fda4af" stroke="#be123c" stroke-width="0.55"/>
-            <circle cx="0" cy="0" r="1.7" fill="#fde047" stroke="#b45309" stroke-width="0.5"/>
-          </g>
-          <!-- Pleated White Lace Cuff & Sculpted Hand -->
-          <path d="M 70 94 L 82 98 L 80 104 L 68 100 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
-          <path d="M 70.5 87 C 70.5 83.5, 79.5 83.5, 81 87.5 C 81.8 91.5, 78.5 94.5, 73.5 93.8 C 70.5 93, 69.8 90, 70.5 87 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.75"/>
-          <path d="M 73 86.8 L 79.5 87.2 M 72.8 89.5 L 79.5 90.0" stroke="#9a3412" stroke-width="0.6" stroke-linecap="round"/>
-        </g>
-
-        <!-- Viewer's Left: Graceful Hand Presenting Large Suit Beverage -->
-        <g>
-          <!-- Lace Cuff & Sculpted Hand -->
-          <path d="M 17 96 L 30 92.5 L 31.5 98 L 18.5 101.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
-          <path d="M 18.5 88.5 C 20 85, 29.5 85, 31 88.5 C 31.8 92.5, 28.5 95, 23.5 94.5 C 19.5 94, 17.8 91.5, 18.5 88.5 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.75"/>
-          <path d="M 21 88.5 L 29 88.2 M 21 91.2 L 29 91.0" stroke="#9a3412" stroke-width="0.6" stroke-linecap="round"/>
-          <!-- Golden Coaster Under Vessel -->
-          <ellipse cx="25.5" cy="85.2" rx="9" ry="2.3" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.8"/>
-          <!-- Large Prominent Suit Drink -->
-          <g transform="translate(25.5, 72.8)">
-            ${emblem}
-          </g>
-        </g>
-      </g>
-
-      <!-- Ornate Curved Gold Portrait Base Trim -->
-      <path d="M 6 118 Q 6 135 22 135 L 68 135 Q 96 134 96 116" stroke="url(#goldGrad_${uid})" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M 9 124 Q 12 132 24 132 L 66 132 Q 86 132 92 121" stroke="#78350f" stroke-width="0.7" fill="none" opacity="0.6"/>
-    </g>
-  `;
-}
-
-function renderJackFigureSVG(suit, uid) {
-  const emblem = getCourtEmblemSVG(suit.key || suit.name);
-
-  return `
-    <g>
-      <!-- Warm Portrait Halo Behind Bust -->
-      <ellipse cx="52" cy="70" rx="40" ry="54" fill="url(#auraGrad_${uid})"/>
-
-      <clipPath id="jackClip_${uid}">
-        <path d="M 4 0 L 96 0 L 96 116 Q 96 134 68 135 L 22 135 Q 6 135 6 118 Z"/>
-      </clipPath>
-
-      <g clip-path="url(#jackClip_${uid})">
-        <!-- Cavalier Crimson Velvet Outer Cloak -->
-        <path d="M 10 136 C 8 102, 13 72, 27 62 L 73 62 C 87 72, 92 102, 90 136 Z" fill="url(#mantleGrad_${uid})" stroke="#1e1b18" stroke-width="1.15"/>
-        <path d="M 16 84 C 14 102, 15 118, 17 135" stroke="#450a0a" stroke-width="1.8" fill="none" opacity="0.7"/>
-        <path d="M 84 84 C 86 102, 85 118, 83 135" stroke="#450a0a" stroke-width="1.8" fill="none" opacity="0.7"/>
-
-        <!-- Puffed, Paned & Slashed Renaissance Sleeves -->
-        <path d="M 27 64 C 13 68, 9 86, 15 106 L 31 100 Z" fill="url(#doubletGrad_${uid})" stroke="#111827" stroke-width="1.0"/>
-        <path d="M 73 64 C 87 68, 91 86, 85 106 L 69 100 Z" fill="url(#doubletGrad_${uid})" stroke="#111827" stroke-width="1.0"/>
-        <!-- Crimson & Gold Slashed Panes on Sleeves -->
-        <ellipse cx="19" cy="82" rx="3.4" ry="8.5" fill="url(#mantleGrad_${uid})" stroke="url(#goldGrad_${uid})" stroke-width="0.85" transform="rotate(14 19 82)"/>
-        <ellipse cx="81" cy="82" rx="3.4" ry="8.5" fill="url(#mantleGrad_${uid})" stroke="url(#goldGrad_${uid})" stroke-width="0.85" transform="rotate(-14 81 82)"/>
-
-        <!-- Tailored Renaissance Doublet Chest with Chevron Braiding -->
-        <path d="M 29 60 L 71 60 L 73 136 L 27 136 Z" fill="url(#doubletGrad_${uid})" stroke="#111827" stroke-width="1.1"/>
-        <line x1="50" y1="60" x2="50" y2="135" stroke="url(#goldVert_${uid})" stroke-width="2.6"/>
-
-        <!-- Bold White & Gold Chevron Laces Down Chest (Like Berliner Bild Bube) -->
-        <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round">
-          <path d="M 39 70 L 50 78 L 61 70"/>
-          <path d="M 38 82 L 50 90 L 62 82"/>
-          <path d="M 38 94 L 50 102 L 62 94"/>
-          <path d="M 37 106 L 50 114 L 63 106"/>
-          <path d="M 37 118 L 50 126 L 63 118"/>
-        </g>
-        <g fill="#fde047" stroke="#78350f" stroke-width="0.6">
-          <circle cx="50" cy="78" r="1.7"/>
-          <circle cx="50" cy="90" r="1.7"/>
-          <circle cx="50" cy="102" r="1.7"/>
-          <circle cx="50" cy="114" r="1.7"/>
-          <circle cx="50" cy="126" r="1.7"/>
-        </g>
-
-        <!-- Diagonal Golden Baldric (Schulterwehrgehänge) Across Chest -->
-        <path d="M 33 61 L 41 61 L 68 122 L 60 122 Z" fill="url(#goldGrad_${uid})" stroke="#451a03" stroke-width="0.9"/>
-        <rect x="47" y="86" width="8" height="8" rx="1.3" fill="#fef08a" stroke="#78350f" stroke-width="0.8" transform="rotate(30 51 90)"/>
-
-        <!-- Broad, Plush Golden-Brown Sable Fur Collar (Pelzschaube) -->
-        <path d="M 20 62 C 25 59, 34 63, 37 135 L 23 135 C 20 108, 19 80, 20 62 Z" fill="#b45309" stroke="#451a03" stroke-width="1.05"/>
-        <path d="M 80 62 C 75 59, 66 63, 63 135 L 77 135 C 80 108, 81 80, 80 62 Z" fill="#b45309" stroke="#451a03" stroke-width="1.05"/>
-        <g stroke="#fde68a" stroke-width="0.85" stroke-linecap="round" opacity="0.8">
-          <line x1="25" y1="72" x2="29" y2="77"/>
-          <line x1="24" y1="86" x2="28" y2="91"/>
-          <line x1="25" y1="100" x2="29" y2="105"/>
-          <line x1="24" y1="114" x2="28" y2="119"/>
-          <line x1="75" y1="72" x2="71" y2="77"/>
-          <line x1="76" y1="86" x2="72" y2="91"/>
-          <line x1="75" y1="100" x2="71" y2="105"/>
-          <line x1="76" y1="114" x2="72" y2="119"/>
-        </g>
-
-        <!-- Crisp White Pointed Van Dyck Lace Collar -->
-        <polygon points="34,54 49,66 42,53" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
-        <polygon points="66,54 51,66 58,53" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
-
-        <!-- Wavy Auburn-Chestnut Hair Locks -->
-        <g fill="url(#hairGrad_${uid})" stroke="#1c0a00" stroke-width="0.9">
-          <path d="M 35 28 C 27 33, 26 46, 32 57 C 36 55, 38 46, 38 34 Z"/>
-          <path d="M 65 28 C 73 33, 74 46, 68 57 C 64 55, 62 46, 62 34 Z"/>
-        </g>
-        <path d="M 31 36 C 29 42, 30 49, 33 54 M 69 36 C 71 42, 70 49, 67 54" stroke="#b45309" stroke-width="0.8" fill="none" opacity="0.75"/>
-
-        <!-- Handsome Young Nobleman Head & Chiseled Jaw (3/4 Turn) -->
-        <path d="M 37 24 C 37 40, 40.5 51, 50 55 C 59.5 51, 63 40, 63 24 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.85"/>
-        <path d="M 39.5 36 C 39.5 43, 42 48, 45.5 51" stroke="#ea580c" stroke-width="1.4" fill="none" opacity="0.22" stroke-linecap="round"/>
-        <path d="M 60.5 36 C 60.5 43, 58 48, 54.5 51" stroke="#ea580c" stroke-width="1.4" fill="none" opacity="0.22" stroke-linecap="round"/>
-        <circle cx="42.5" cy="39.5" r="3.2" fill="#ea580c" opacity="0.15"/>
-        <circle cx="57.5" cy="39.5" r="3.2" fill="#ea580c" opacity="0.15"/>
-
-        <!-- Confident Almond Eyes & Brows -->
-        <g>
-          <path d="M 40.5 34.0 Q 44.2 31.8 47.6 34.0 Q 44.2 35.8 40.5 34.0 Z" fill="#ffffff" stroke="#1e1b18" stroke-width="0.6"/>
-          <circle cx="44.3" cy="33.9" r="1.5" fill="#1d4ed8"/>
-          <circle cx="44.3" cy="33.9" r="0.7" fill="#0f172a"/>
-          <circle cx="43.8" cy="33.4" r="0.42" fill="#ffffff"/>
-          <path d="M 40.1 33.6 Q 44.2 31.3 48.0 33.8" stroke="#1e1b18" stroke-width="1.05" fill="none" stroke-linecap="round"/>
-          <path d="M 39.8 30.8 L 48.0 30.0" stroke="#3b1806" stroke-width="1.4" stroke-linecap="round"/>
-
-          <path d="M 52.4 34.0 Q 55.8 31.8 59.5 34.0 Q 55.8 35.8 52.4 34.0 Z" fill="#ffffff" stroke="#1e1b18" stroke-width="0.6"/>
-          <circle cx="55.7" cy="33.9" r="1.5" fill="#1d4ed8"/>
-          <circle cx="55.7" cy="33.9" r="0.7" fill="#0f172a"/>
-          <circle cx="55.2" cy="33.4" r="0.42" fill="#ffffff"/>
-          <path d="M 52.0 33.8 Q 55.8 31.3 59.9 33.6" stroke="#1e1b18" stroke-width="1.05" fill="none" stroke-linecap="round"/>
-          <path d="M 52.0 30.0 L 60.2 30.8" stroke="#3b1806" stroke-width="1.4" stroke-linecap="round"/>
-        </g>
-
-        <!-- Sculpted Nose, Dashing Cavalier Mustache & Pointed Goatee -->
-        <path d="M 49.5 31.0 L 49.0 40.2 Q 49.2 41.8 50.6 42.0" stroke="#9a3412" stroke-width="1.0" fill="none" stroke-linecap="round"/>
-        <path d="M 50.5 32.0 L 50.2 39.8" stroke="#ffedd5" stroke-width="0.75" fill="none" stroke-linecap="round" opacity="0.8"/>
-        <path d="M 45.8 46.2 Q 50 48.0 54.2 46.2" stroke="#be123c" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-        <!-- Upturned Cavalier Mustache -->
-        <path d="M 41 44.5 C 44.5 46.8, 47.8 43.2, 50 44.5 C 52.2 43.2, 55.5 46.8, 59 44.5 C 56.8 47.6, 52.8 47.2, 50 45.8 C 47.2 47.2, 43.2 47.6, 41 44.5 Z" fill="url(#hairGrad_${uid})" stroke="#1c0a00" stroke-width="0.65"/>
-        <!-- Pointed Goatee (Spitzbart) -->
-        <path d="M 47.5 49.2 L 50 55.2 L 52.5 49.2 Z" fill="url(#hairGrad_${uid})" stroke="#1c0a00" stroke-width="0.6"/>
-
-        <!-- Jaunty Velvet Renaissance Beret & Sweeping White Ostrich Feather Plume -->
-        <g>
-          <ellipse cx="51" cy="18.5" rx="24.5" ry="7.8" fill="${suit.beretJ}" stroke="#111827" stroke-width="1.05" transform="rotate(-7 51 18.5)"/>
-          <path d="M 30.5 21.5 Q 51 25 71 19" stroke="url(#goldGrad_${uid})" stroke-width="2.4" fill="none"/>
-          <!-- Lush Sweeping Ostrich Plume -->
-          <path d="M 32 21 C 21 12, 33 4.5, 50 5.5 C 64 6.5, 76 11.5, 76 16 C 67 13, 55 10.5, 43 11 C 34 11.5, 30 15.5, 32 21 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.95"/>
-          <path d="M 36 12.5 Q 50 8.5 67 12.5" stroke="#cbd5e1" stroke-width="0.8" fill="none"/>
-          <g stroke="#e2e8f0" stroke-width="0.75" stroke-linecap="round">
-            <line x1="41" y1="9" x2="46" y2="7.5"/>
-            <line x1="51" y1="8.5" x2="56" y2="7.8"/>
-            <line x1="60" y1="10" x2="65" y2="9.2"/>
-          </g>
-          <!-- Jeweled Feather Brooch Clasp -->
-          <circle cx="32.5" cy="20.5" r="2.8" fill="url(#goldGrad_${uid})" stroke="#451a03" stroke-width="0.7"/>
-          <circle cx="32.5" cy="20.5" r="1.35" fill="#dc2626"/>
-        </g>
-
-        <!-- Viewer's Right: Gleaming Steel Halberd (Hellebarde) & Gloved/Cuffed Hand -->
-        <g>
-          <!-- Ash Wood Pole Shaft -->
-          <line x1="78" y1="10" x2="74" y2="136" stroke="#451a03" stroke-width="3.4" stroke-linecap="round"/>
-          <line x1="77.5" y1="10" x2="73.5" y2="136" stroke="#9a3412" stroke-width="1.2" stroke-linecap="round"/>
-          <!-- Gleaming Steel Halberd Blade, Spear Point & Fluke -->
-          <polygon points="78,2 81,14 75,14" fill="url(#steelGrad_${uid})" stroke="#1e293b" stroke-width="0.85"/>
-          <path d="M 78,13 C 89,15 90,29 81.5,33 C 84,26 82.8,20.5 78,23.5 Z" fill="url(#steelGrad_${uid})" stroke="#1e293b" stroke-width="0.9"/>
-          <path d="M 80,16.5 C 86,18 86.5,26.5 82,29.5" stroke="#ffffff" stroke-width="0.75" fill="none"/>
-          <path d="M 78,15 L 70,18 L 78,21.5 Z" fill="url(#steelGrad_${uid})" stroke="#1e293b" stroke-width="0.85"/>
-          <!-- Crimson & Gold Tassel Below Blade -->
-          <path d="M 75 26.5 L 80.5 26.5 L 81.5 32 L 74 32 Z" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.6"/>
-
-          <!-- Lace Cuff & Sculpted Hand Gripping Shaft -->
-          <path d="M 71 95 L 83 98.5 L 81 105 L 69 101 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
-          <path d="M 71.5 85 C 71 82.5, 74 80.5, 77.5 81.5 L 82 83.5 C 84 85, 83.5 92, 80.5 93.5 L 73.5 92.5 C 71 91, 71 87.5, 71.5 85 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.8"/>
-          <path d="M 74 84.2 L 81 85.2 M 73.8 87.2 L 81 88.2 M 73.6 90.0 L 80 90.8" stroke="#9a3412" stroke-width="0.65" stroke-linecap="round"/>
-        </g>
-
-        <!-- Viewer's Left: Ornate Sword Hilt & Hand Presenting Large Suit Beverage -->
-        <g>
-          <!-- Golden Rapier Sword Hilt Below Hand -->
-          <path d="M 18 110 Q 24 106 29 114 Q 29 123 23 125 Q 17 122 18 110 Z" fill="none" stroke="url(#goldGrad_${uid})" stroke-width="1.8"/>
-          <circle cx="20.5" cy="107.5" r="2.6" fill="url(#goldGrad_${uid})" stroke="#451a03" stroke-width="0.7"/>
-
-          <!-- Lace Cuff & Sculpted Hand Holding Suit Drink -->
-          <path d="M 17 95.5 L 30 92 L 31.5 97.5 L 18.5 101 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
-          <path d="M 18.5 88 C 20 84.5, 29.5 84.5, 31 88 C 31.8 92, 28.5 94.5, 23.5 94 C 19.5 93.5, 17.8 91, 18.5 88 Z" fill="url(#skinGrad_${uid})" stroke="#9a3412" stroke-width="0.8"/>
-          <path d="M 21 88 L 29 87.8 M 21 90.8 L 29 90.5" stroke="#9a3412" stroke-width="0.65" stroke-linecap="round"/>
-          <!-- Golden Coaster Under Vessel -->
-          <ellipse cx="25.5" cy="84.8" rx="9" ry="2.3" fill="url(#goldGrad_${uid})" stroke="#78350f" stroke-width="0.8"/>
-          <!-- Large Prominent Suit Drink -->
-          <g transform="translate(25.5, 72.2)">
-            ${emblem}
-          </g>
-        </g>
-      </g>
-
-      <!-- Ornate Curved Gold Portrait Base Trim -->
-      <path d="M 6 118 Q 6 135 22 135 L 68 135 Q 96 134 96 116" stroke="url(#goldGrad_${uid})" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M 9 124 Q 12 132 24 132 L 66 132 Q 86 132 92 121" stroke="#78350f" stroke-width="0.7" fill="none" opacity="0.6"/>
-    </g>
-  `;
-}
-
-function getCourtCardSVG(rankValue, suitKey) {
-  const suit = COURT_SUIT_THEMES[suitKey] || COURT_SUIT_THEMES.clubs;
-  const uid = Math.random().toString(36).substr(2, 6);
-
-  let figureContent = '';
-  if (rankValue === 13) {
-    figureContent = renderKingFigureSVG(suit, uid);
-  } else if (rankValue === 12) {
-    figureContent = renderQueenFigureSVG(suit, uid);
-  } else {
-    figureContent = renderJackFigureSVG(suit, uid);
-  }
-
-  return `
-    <svg class="court-svg" viewBox="0 0 100 144" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="auraGrad_${uid}" cx="50%" cy="48%" r="52%">
-          <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.55"/>
-          <stop offset="65%" stop-color="#fde68a" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="goldGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#fef08a"/>
-          <stop offset="30%" stop-color="#f59e0b"/>
-          <stop offset="65%" stop-color="#b45309"/>
-          <stop offset="85%" stop-color="#fde047"/>
-          <stop offset="100%" stop-color="#78350f"/>
-        </linearGradient>
-        <linearGradient id="goldVert_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#b45309"/>
-          <stop offset="50%" stop-color="#fef08a"/>
-          <stop offset="100%" stop-color="#92400e"/>
-        </linearGradient>
-        <linearGradient id="skinGrad_${uid}" x1="30%" y1="15%" x2="80%" y2="90%">
-          <stop offset="0%" stop-color="#ffedd5"/>
-          <stop offset="60%" stop-color="#fed7aa"/>
-          <stop offset="100%" stop-color="#fdba74"/>
-        </linearGradient>
-        <linearGradient id="skinQueen_${uid}" x1="30%" y1="15%" x2="80%" y2="90%">
-          <stop offset="0%" stop-color="#fff1f2"/>
-          <stop offset="65%" stop-color="#ffe4e6"/>
-          <stop offset="100%" stop-color="#fecdd3"/>
-        </linearGradient>
-        <linearGradient id="hairGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#78350f"/>
-          <stop offset="50%" stop-color="#451a03"/>
-          <stop offset="100%" stop-color="#1c0a00"/>
-        </linearGradient>
-        <linearGradient id="ermineGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#e2e8f0"/>
-          <stop offset="50%" stop-color="#ffffff"/>
-          <stop offset="100%" stop-color="#cbd5e1"/>
-        </linearGradient>
-        <linearGradient id="steelGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#f8fafc"/>
-          <stop offset="45%" stop-color="#94a3b8"/>
-          <stop offset="75%" stop-color="#475569"/>
-          <stop offset="100%" stop-color="#e2e8f0"/>
-        </linearGradient>
-        <linearGradient id="mantleGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="20%">
-          <stop offset="0%" stop-color="${suit.mantleKDark}"/>
-          <stop offset="25%" stop-color="${suit.mantleK}"/>
-          <stop offset="75%" stop-color="${suit.mantleK}"/>
-          <stop offset="100%" stop-color="${suit.mantleKDark}"/>
-        </linearGradient>
-        <linearGradient id="tunicGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="${suit.tunicKDark}"/>
-          <stop offset="30%" stop-color="${suit.tunicK}"/>
-          <stop offset="70%" stop-color="${suit.tunicK}"/>
-          <stop offset="100%" stop-color="${suit.tunicKDark}"/>
-        </linearGradient>
-        <linearGradient id="bodiceGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="${suit.bodiceQDark}"/>
-          <stop offset="30%" stop-color="${suit.bodiceQ}"/>
-          <stop offset="70%" stop-color="${suit.bodiceQ}"/>
-          <stop offset="100%" stop-color="${suit.bodiceQDark}"/>
-        </linearGradient>
-        <linearGradient id="doubletGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="${suit.doubletJDark}"/>
-          <stop offset="30%" stop-color="${suit.doubletJ}"/>
-          <stop offset="70%" stop-color="${suit.doubletJ}"/>
-          <stop offset="100%" stop-color="${suit.doubletJDark}"/>
-        </linearGradient>
-      </defs>
-      ${figureContent}
-    </svg>
-  `;
-}
-
 // --- Traditional Irish Pub Folk Background Music Playlist Player ---
 // Features 4 acoustic Irish Pub Folk tavern session tracks (Guitars, Fiddles, Whistle, Bodhrán, Mandolin)
 const IRISH_FOLK_PLAYLIST = [
@@ -2701,7 +1711,7 @@ class SolvableDealGenerator {
         tableau[c].push({
           suit: Math.floor(id / 13),
           rank: (id % 13) + 1,
-          color: Math.floor(id / 13) < 2 ? 'dark' : 'light',
+          color: Math.floor(id / 13) < 2 ? 'black' : 'red',
           faceUp: r === c
         });
       }
@@ -2713,7 +1723,7 @@ class SolvableDealGenerator {
       stock.push({
         suit: Math.floor(id / 13),
         rank: (id % 13) + 1,
-        color: Math.floor(id / 13) < 2 ? 'dark' : 'light',
+        color: Math.floor(id / 13) < 2 ? 'black' : 'red',
         faceUp: false
       });
     }
@@ -2914,6 +1924,7 @@ class SolitaireGame {
     this.sound = new SoundManager();
     this.celebration = new CelebrationFX(document.getElementById('fireworks-canvas'));
     this.dealGenerator = new SolvableDealGenerator();
+    preloadCardImages();
 
     this.initDOM();
     this.applyTheme(this.feltTheme);
@@ -3265,6 +2276,15 @@ class SolitaireGame {
   }
 
   initEvents() {
+    let resizeDebounce = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeDebounce);
+      resizeDebounce = setTimeout(() => {
+        this.renderTableau();
+        this.renderWaste();
+      }, 120);
+    });
+
     this.dom.btnNew.addEventListener('click', () => this.startNewGame());
     this.dom.btnReplay.addEventListener('click', () => this.replayCurrentDeal());
     this.dom.btnUndo.addEventListener('click', () => this.undo());
@@ -3712,7 +2732,7 @@ class SolitaireGame {
         topCard.value = courtRanks[col];
         topCard.label = courtRanks[col] === 13 ? (this.lang === 'de' ? 'K' : 'K') : courtRanks[col] === 12 ? (this.lang === 'de' ? 'D' : 'Q') : (this.lang === 'de' ? 'B' : 'J');
         topCard.suit = courtSuits[col];
-        topCard.color = (courtSuits[col] === 'hearts' || courtSuits[col] === 'diamonds') ? 'light' : 'dark';
+        topCard.color = (courtSuits[col] === 'hearts' || courtSuits[col] === 'diamonds') ? 'red' : 'black';
       }
     }
 
@@ -4751,28 +3771,10 @@ class SolitaireGame {
     }
 
     const rankValue = card.rank || card.value || 1;
-    let cardBodyHTML = '';
-    let topCornerSuitHTML = '';
-
-    if (rankValue >= 11) {
-      // Authentic German Berliner Bild Court Cards (Bube, Dame, König) with Schnaps & Drop suits
-      cardBodyHTML = `<div class="card-court-figure">${getCourtCardSVG(rankValue, card.suit)}</div>`;
-      topCornerSuitHTML = `<span class="card-corner-suit">${getShotGlassSVG(card.suit, 'corner')}</span>`;
-    } else {
-      // Number Cards (1 to 10) - Shot glasses matching the number of the card
-      cardBodyHTML = getPipsHTML(rankValue, card.suit);
-    }
-
-    el.innerHTML = `
-      <div class="card-corner top-left">
-        <span class="card-rank">${card.label}</span>
-        ${topCornerSuitHTML}
-      </div>
-      ${cardBodyHTML}
-      <div class="card-corner bottom-right">
-        <span class="card-rank">${card.label}</span>
-      </div>
-    `;
+    const imgSrc = getCardImagePath(card.suit, rankValue);
+    const t = TRANSLATIONS[this.lang] || TRANSLATIONS.de;
+    const suitLabel = (t.suitTitles && t.suitTitles[card.suit]) || card.suit;
+    el.innerHTML = `<img class="card-face-img" src="${imgSrc}" alt="${card.label} ${suitLabel}" draggable="false">`;
 
     return el;
   }
@@ -4802,13 +3804,15 @@ class SolitaireGame {
 
     const visibleCount = this.drawMode === 3 ? Math.min(3, len) : 1;
     const startIndex = len - visibleCount;
+    const slotWidth = this.dom.waste.clientWidth || 125;
+    const fanStep = Math.max(16, Math.round(slotWidth * 0.21));
 
     for (let i = startIndex; i < len; i++) {
       const card = this.waste[i];
       const el = this.createCardElement(card, 'waste', 0, i);
       if (this.drawMode === 3) {
         const offsetIndex = i - startIndex;
-        el.style.left = `${offsetIndex * 18}px`;
+        el.style.left = `${offsetIndex * fanStep}px`;
         el.style.zIndex = offsetIndex + 1;
       } else {
         el.style.left = '0px';
@@ -4831,7 +3835,7 @@ class SolitaireGame {
       } else {
         const watermark = document.createElement('span');
         watermark.className = 'slot-watermark';
-        watermark.innerHTML = getShotGlassSVG(SUITS[fIdx].name, 'watermark');
+        watermark.innerHTML = getClassicSuitSVG(SUITS[fIdx].name);
         slot.appendChild(watermark);
       }
     });
@@ -4864,13 +3868,18 @@ class SolitaireGame {
         return;
       }
 
+      const cardWidth = slot.clientWidth || 125;
+      const cardHeight = cardWidth * (7 / 5);
+      const faceUpOffset = Math.max(18, Math.round(cardHeight * 0.215));
+      const faceDownOffset = Math.max(8, Math.round(cardHeight * 0.08));
+
       let topOffset = 0;
       col.forEach((card, cardIdx) => {
         const el = this.createCardElement(card, 'tableau', colIdx, cardIdx);
         el.style.top = `${topOffset}px`;
         el.style.zIndex = cardIdx + 1;
         slot.appendChild(el);
-        topOffset += card.faceUp ? 26 : 14;
+        topOffset += card.faceUp ? faceUpOffset : faceDownOffset;
       });
     });
   }
