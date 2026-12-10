@@ -101,7 +101,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  max-width: 1050px;
+  max-width: min(1050px, 125vh);
   margin: 0 auto;
   width: 100%;
   padding: 6px 8px;
@@ -347,10 +347,11 @@ body {
 /* Main Playing Felt */
 .table-felt {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 4px 4px 20px;
+  padding: 4px 4px 8px;
 }
 
 /* Top Row: Stock, Waste, Spacer, Foundations (7 Columns Grid) */
@@ -372,8 +373,9 @@ body {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--col-gap);
-  align-items: start;
-  min-height: 440px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
   width: 100%;
 }
 
@@ -425,8 +427,8 @@ body {
 .tableau-slot {
   width: 100%;
   aspect-ratio: auto;
-  min-height: 400px;
-  height: auto;
+  min-height: 0;
+  height: 100%;
   background: transparent;
   border: 2px dashed rgba(255, 255, 255, 0.08);
   border-radius: var(--card-radius);
@@ -620,6 +622,28 @@ body.is-pointer-dragging * {
   bottom: 5px;
   right: 5px;
   transform: rotate(180deg);
+}
+
+.card.is-compact-stack .card-corner.top-left {
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  top: 2px;
+  left: 4px;
+}
+
+.card.is-compact-stack .card-rank {
+  font-size: var(--compact-rank-size, 15px);
+  line-height: 1;
+}
+
+.card.is-compact-stack .card-corner-suit {
+  margin-top: 0;
+}
+
+.card.is-compact-stack .suit-svg-corner {
+  width: var(--compact-suit-size, 12px);
+  height: var(--compact-suit-size, 12px);
 }
 
 .card-rank {
@@ -1596,7 +1620,8 @@ body.is-pointer-dragging * {
   }
 
   .tableau-slot {
-    min-height: calc(var(--card-height) + 180px);
+    min-height: 0;
+    height: 100%;
   }
 
   .card.face-up {

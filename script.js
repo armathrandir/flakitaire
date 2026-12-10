@@ -3893,6 +3893,17 @@ class SolitaireGame {
   }
 
   renderTableau() {
+    const firstSlot = this.dom.tableau[0];
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
+    const footerEl = document.querySelector('.footer');
+    const footerRect = footerEl ? footerEl.getBoundingClientRect() : null;
+    const footerHeight = footerRect ? Math.ceil(footerRect.height) : 0;
+    const footerDocTop = footerRect ? (footerRect.top + window.scrollY) : viewportHeight;
+    const slotRect = firstSlot ? firstSlot.getBoundingClientRect() : null;
+    const slotDocTop = slotRect ? (slotRect.top + window.scrollY) : 320;
+    const bottomLimit = footerEl ? Math.min(viewportHeight - footerHeight, footerDocTop) : viewportHeight;
+    const availableColHeight = Math.max(0, Math.floor(bottomLimit - slotDocTop - 8));
+
     this.tableau.forEach((col, colIdx) => {
       const slot = this.dom.tableau[colIdx];
       slot.innerHTML = '';
@@ -3904,13 +3915,57 @@ class SolitaireGame {
 
       const cardWidth = slot.clientWidth || 125;
       const cardHeight = cardWidth * (7 / 5);
-      const faceUpOffset = Math.max(24, Math.round(cardHeight * 0.22));
-      const faceDownOffset = Math.max(9, Math.round(cardHeight * 0.08));
+      const defaultFaceUp = Math.max(24, Math.round(cardHeight * 0.22));
+      const defaultFaceDown = Math.max(9, Math.round(cardHeight * 0.08));
+
+      let faceDownSteps = 0;
+      let faceUpSteps = 0;
+      for (let i = 0; i < col.length - 1; i++) {
+        if (col[i].faceUp) {
+          faceUpSteps++;
+        } else {
+          faceDownSteps++;
+        }
+      }
+
+      let faceDownOffset = defaultFaceDown;
+      let faceUpOffset = defaultFaceUp;
+      const naturalHeight = faceDownSteps * defaultFaceDown + faceUpSteps * defaultFaceUp + cardHeight;
+
+      if (availableColHeight > 0 && naturalHeight > availableColHeight && (faceDownSteps + faceUpSteps) > 0) {
+        const maxGapBudget = Math.max(0, availableColHeight - cardHeight);
+        const minFaceDown = Math.max(4, Math.round(cardHeight * 0.035));
+
+        if (faceDownSteps > 0 && faceUpSteps * defaultFaceUp + faceDownSteps * minFaceDown <= maxGapBudget) {
+          faceUpOffset = defaultFaceUp;
+          faceDownOffset = (maxGapBudget - faceUpSteps * defaultFaceUp) / faceDownSteps;
+        } else if (faceUpSteps > 0) {
+          const targetDown = faceDownSteps > 0 ? Math.min(defaultFaceDown, minFaceDown) : 0;
+          if (faceDownSteps > 0 && (maxGapBudget - faceDownSteps * targetDown) / faceUpSteps >= 14) {
+            faceDownOffset = targetDown;
+          } else if (faceDownSteps > 0) {
+            faceDownOffset = Math.max(2, Math.min(targetDown, (maxGapBudget * 0.18) / faceDownSteps));
+          }
+          const remForFaceUp = Math.max(0, maxGapBudget - faceDownSteps * faceDownOffset);
+          faceUpOffset = Math.max(4, remForFaceUp / faceUpSteps);
+        } else {
+          faceDownOffset = Math.max(2, maxGapBudget / faceDownSteps);
+        }
+      }
+
+      const useCompactCorner = faceUpOffset < Math.max(36, Math.round(cardHeight * 0.20));
+      const compactRankPx = Math.max(9, Math.min(18, Math.floor(faceUpOffset - 3)));
+      const compactSuitPx = Math.max(8, Math.min(14, Math.floor(faceUpOffset - 4)));
 
       let topOffset = 0;
       col.forEach((card, cardIdx) => {
         const el = this.createCardElement(card, 'tableau', colIdx, cardIdx);
-        el.style.top = `${topOffset}px`;
+        if (useCompactCorner && card.faceUp && cardIdx < col.length - 1) {
+          el.classList.add('is-compact-stack');
+          el.style.setProperty('--compact-rank-size', `${compactRankPx}px`);
+          el.style.setProperty('--compact-suit-size', `${compactSuitPx}px`);
+        }
+        el.style.top = `${Math.round(topOffset)}px`;
         el.style.zIndex = cardIdx + 1;
         slot.appendChild(el);
         topOffset += card.faceUp ? faceUpOffset : faceDownOffset;
