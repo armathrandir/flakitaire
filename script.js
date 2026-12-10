@@ -1049,7 +1049,7 @@ const TRANSLATIONS = {
 const CARD_BACK_IMAGE = 'cards/back.png';
 
 function getCourtPortraitPath(suitName, rankValue) {
-  return `cards/${suitName}_${rankValue}.jpg`;
+  return `cards/${suitName}_${rankValue}.jpg?v=2`;
 }
 
 let cardImagesPreloaded = false;
