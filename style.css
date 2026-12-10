@@ -562,7 +562,7 @@ body.is-pointer-dragging * {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('cards/back.png');
+  background-image: url('cards/back.webp');
   background-size: cover;
   background-position: center;
   transition: filter 0.2s ease;

@@ -4,7 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Klassisches Klondike Solitär - Schnaps Edition</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="preload" as="image" href="cards/back.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="cards/clubs_11.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/clubs_12.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/clubs_13.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/spades_11.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/spades_12.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/spades_13.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/hearts_11.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/hearts_12.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/hearts_13.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/diamonds_11.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/diamonds_12.webp" type="image/webp">
+  <link rel="preload" as="image" href="cards/diamonds_13.webp" type="image/webp">
 </head>
 <body data-felt="oak">
   <div class="game-container">
@@ -324,11 +337,11 @@
   </div>
 
   <!-- Background Music Audio Element (Authentic Irish Folk Playlist - 4 Tracks) -->
-  <audio id="bg-music" src="music/irish_folk_1.mp3" preload="auto"></audio>
+  <audio id="bg-music" src="music/irish_folk_1.mp3" preload="none"></audio>
 
   <!-- Canvas for celebration fireworks / confetti -->
   <canvas id="fireworks-canvas"></canvas>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

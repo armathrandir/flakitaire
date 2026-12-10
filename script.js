@@ -1046,24 +1046,71 @@ const TRANSLATIONS = {
 };
 
 // --- Classic SVG Suit Deck & Unmirrored Court Portraits (cards/) ---
-const CARD_BACK_IMAGE = 'cards/back.png';
+const CARD_BACK_IMAGE = 'cards/back.webp';
+const PRELOADED_IMAGE_CACHE = new Map();
+const COURT_BLOB_URLS = new Map();
 
 function getCourtPortraitPath(suitName, rankValue) {
-  return `cards/${suitName}_${rankValue}.jpg?v=2`;
+  return `cards/${suitName}_${rankValue}.webp`;
+}
+
+function getResolvedCourtPortraitSrc(suitName, rankValue) {
+  const key = `${suitName}_${rankValue}`;
+  return COURT_BLOB_URLS.get(key) || getCourtPortraitPath(suitName, rankValue);
+}
+
+/**
+ * Pins and decodes an Image instance in RAM so browser GC and cache revalidations
+ * cannot cause flashes when cards re-render across moves.
+ */
+function pinAndDecodeImage(key, src) {
+  if (typeof Image === 'undefined') return;
+  const img = new Image();
+  img.decoding = 'sync';
+  img.loading = 'eager';
+  img.src = src;
+  PRELOADED_IMAGE_CACHE.set(key, img);
+  if (typeof img.decode === 'function') {
+    img.decode().catch(() => {});
+  }
 }
 
 let cardImagesPreloaded = false;
 function preloadCardImages() {
   if (cardImagesPreloaded || typeof Image === 'undefined') return;
   cardImagesPreloaded = true;
-  const backImg = new Image();
-  backImg.src = CARD_BACK_IMAGE;
+  pinAndDecodeImage('card_back', CARD_BACK_IMAGE);
+
+  const canBlobCache = typeof window !== 'undefined' &&
+    window.location &&
+    (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+    typeof fetch === 'function' &&
+    typeof URL !== 'undefined' &&
+    typeof URL.createObjectURL === 'function';
+
   SUITS.forEach(s => {
     [11, 12, 13].forEach(r => {
-      const img = new Image();
-      img.src = getCourtPortraitPath(s.name, r);
+      const key = `${s.name}_${r}`;
+      const url = getCourtPortraitPath(s.name, r);
+      pinAndDecodeImage(key, url);
+
+      if (canBlobCache) {
+        fetch(url, { cache: 'force-cache' })
+          .then(res => (res.ok ? res.blob() : null))
+          .then(blob => {
+            if (!blob) return;
+            const blobUrl = URL.createObjectURL(blob);
+            COURT_BLOB_URLS.set(key, blobUrl);
+            pinAndDecodeImage(`${key}_blob`, blobUrl);
+          })
+          .catch(() => {});
+      }
     });
   });
+}
+
+if (typeof window !== 'undefined') {
+  preloadCardImages();
 }
 
 function getClassicSuitSVG(suitName, size = 'pip') {
@@ -1154,7 +1201,7 @@ class IrishFolkMusicPlayer {
       document.body.appendChild(this.audio);
     }
     this.audio.loop = false; // Must be false so 'ended' event fires to advance playlist
-    this.audio.preload = 'auto';
+    this.audio.preload = 'none';
     this.baseVolume = 0.20; // Raised by ~25% so 80% slider provides desired tavern presence
     const storedVol = localStorage.getItem(STORAGE_KEYS.MUSIC_VOLUME);
     this.volumePercent = storedVol !== null ? parseInt(storedVol, 10) : 80;
@@ -3788,10 +3835,10 @@ class SolitaireGame {
     const suitLabel = (t.suitTitles && t.suitTitles[card.suit]) || card.suit;
     let centerHTML = '';
     if (rankValue >= 11) {
-      const portraitSrc = getCourtPortraitPath(card.suit, rankValue);
+      const portraitSrc = getResolvedCourtPortraitSrc(card.suit, rankValue);
       centerHTML = `
         <div class="card-court-portrait">
-          <img class="card-portrait-img" src="${portraitSrc}" alt="${card.label} ${suitLabel}" draggable="false">
+          <img class="card-portrait-img" src="${portraitSrc}" alt="${card.label} ${suitLabel}" decoding="sync" loading="eager" fetchpriority="high" draggable="false">
         </div>
       `;
     } else {
