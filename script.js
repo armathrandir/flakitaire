@@ -3915,8 +3915,8 @@ class SolitaireGame {
 
       const cardWidth = slot.clientWidth || 125;
       const cardHeight = cardWidth * (7 / 5);
-      const defaultFaceUp = Math.max(24, Math.round(cardHeight * 0.22));
-      const defaultFaceDown = Math.max(9, Math.round(cardHeight * 0.08));
+      const defaultFaceUp = Math.max(28, Math.round(cardHeight * 0.27));
+      const defaultFaceDown = Math.max(10, Math.round(cardHeight * 0.10));
 
       let faceDownSteps = 0;
       let faceUpSteps = 0;
@@ -3953,9 +3953,9 @@ class SolitaireGame {
         }
       }
 
-      const useCompactCorner = faceUpOffset < Math.max(36, Math.round(cardHeight * 0.20));
-      const compactRankPx = Math.max(9, Math.min(18, Math.floor(faceUpOffset - 3)));
-      const compactSuitPx = Math.max(8, Math.min(14, Math.floor(faceUpOffset - 4)));
+      const useCompactCorner = faceUpOffset < Math.max(38, Math.round(cardHeight * 0.25));
+      const compactRankPx = Math.max(10, Math.min(22, Math.floor(faceUpOffset - 3)));
+      const compactSuitPx = Math.max(9, Math.min(18, Math.floor(faceUpOffset - 4)));
 
       let topOffset = 0;
       col.forEach((card, cardIdx) => {
