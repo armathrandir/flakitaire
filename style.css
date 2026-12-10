@@ -736,7 +736,6 @@ body.is-pointer-dragging * {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-bottom: 2px solid #c5a55a;
   pointer-events: none;
   overflow: hidden;
   z-index: 1;
