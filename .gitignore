@@ -10,3 +10,7 @@ Desktop.ini
 # Logs and temp files
 *.log
 *.tmp
+
+# Raw source artwork folders (kept locally, web-optimized copies live in cards/)
+Bilder neu/
+Kartenbilder/

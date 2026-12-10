@@ -1045,38 +1045,11 @@ const TRANSLATIONS = {
   }
 };
 
-// --- Custom PNG Card Deck & Classic Suit Watermarks (Kartenbilder/) ---
-const CARD_BACK_IMAGE = 'Kartenbilder/00_Rueckseite.png';
+// --- Classic SVG Suit Deck & Unmirrored Court Portraits (cards/) ---
+const CARD_BACK_IMAGE = 'cards/back.png';
 
-const CARD_SUIT_FILES = {
-  clubs: { base: 0, label: 'Kreuz' },
-  spades: { base: 13, label: 'Pik' },
-  hearts: { base: 26, label: 'Herz' },
-  diamonds: { base: 39, label: 'Karo' }
-};
-
-function getCardImagePath(suitName, rankValue) {
-  const suitMeta = CARD_SUIT_FILES[suitName] || CARD_SUIT_FILES.clubs;
-  let offset;
-  let token;
-  if (rankValue === 1) {
-    offset = 1;
-    token = 'A';
-  } else if (rankValue === 13) {
-    offset = 2;
-    token = 'K';
-  } else if (rankValue === 12) {
-    offset = 3;
-    token = 'D';
-  } else if (rankValue === 11) {
-    offset = 4;
-    token = 'B';
-  } else {
-    offset = 15 - rankValue;
-    token = String(rankValue);
-  }
-  const num = String(suitMeta.base + offset).padStart(2, '0');
-  return `Kartenbilder/${num}_${suitMeta.label}_${token}.png`;
+function getCourtPortraitPath(suitName, rankValue) {
+  return `cards/${suitName}_${rankValue}.jpg`;
 }
 
 let cardImagesPreloaded = false;
@@ -1086,43 +1059,78 @@ function preloadCardImages() {
   const backImg = new Image();
   backImg.src = CARD_BACK_IMAGE;
   SUITS.forEach(s => {
-    for (let r = 1; r <= 13; r++) {
+    [11, 12, 13].forEach(r => {
       const img = new Image();
-      img.src = getCardImagePath(s.name, r);
-    }
+      img.src = getCourtPortraitPath(s.name, r);
+    });
   });
 }
 
-function getClassicSuitSVG(suitName) {
-  const cls = `suit-svg-watermark suit-watermark-${suitName}`;
+function getClassicSuitSVG(suitName, size = 'pip') {
+  const cls = `suit-svg suit-svg-${size} suit-svg-${suitName}`;
+  const isWatermark = size === 'watermark';
+  const blackStroke = isWatermark ? ' stroke="#e8d5a8" stroke-width="2.2" stroke-linejoin="round"' : '';
+  const redStroke = isWatermark ? ' stroke="#f5d0a9" stroke-width="2.2" stroke-linejoin="round"' : '';
+  const blackFill = isWatermark ? '#181818' : '#161616';
+  const redFill = '#b71c1c';
+
   switch (suitName) {
     case 'clubs':
       return `
         <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M32 7 C24.8 7 19.5 12.2 19.5 19 C19.5 22.1 20.8 24.9 22.9 26.9 C16.3 26.2 10.5 31.1 10.5 38 C10.5 44.5 15.6 49.5 22 49.5 C26.2 49.5 29.7 47.2 31.4 43.9 C30.8 49.3 28.1 54 24 57 L40 57 C35.9 54 33.2 49.3 32.6 43.9 C34.3 47.2 37.8 49.5 42 49.5 C48.4 49.5 53.5 44.5 53.5 38 C53.5 31.1 47.7 26.2 41.1 26.9 C43.2 24.9 44.5 22.1 44.5 19 C44.5 12.2 39.2 7 32 7 Z" fill="#181818" stroke="#e8d5a8" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M32 7 C24.8 7 19.5 12.2 19.5 19 C19.5 22.1 20.8 24.9 22.9 26.9 C16.3 26.2 10.5 31.1 10.5 38 C10.5 44.5 15.6 49.5 22 49.5 C26.2 49.5 29.7 47.2 31.4 43.9 C30.8 49.3 28.1 54 24 57 L40 57 C35.9 54 33.2 49.3 32.6 43.9 C34.3 47.2 37.8 49.5 42 49.5 C48.4 49.5 53.5 44.5 53.5 38 C53.5 31.1 47.7 26.2 41.1 26.9 C43.2 24.9 44.5 22.1 44.5 19 C44.5 12.2 39.2 7 32 7 Z" fill="${blackFill}"${blackStroke}/>
         </svg>
       `;
     case 'spades':
       return `
         <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M32 6 C23.5 16.5 10.5 27.5 10.5 38 C10.5 45 15.8 49.8 22 49.8 C26.3 49.8 29.7 47.5 31.3 44.2 C30.6 49.5 28 54 24 57.5 L40 57.5 C36 54 33.4 49.5 32.7 44.2 C34.3 47.5 37.7 49.8 42 49.8 C48.2 49.8 53.5 45 53.5 38 C53.5 27.5 40.5 16.5 32 6 Z" fill="#181818" stroke="#e8d5a8" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M32 6 C23.5 16.5 10.5 27.5 10.5 38 C10.5 45 15.8 49.8 22 49.8 C26.3 49.8 29.7 47.5 31.3 44.2 C30.6 49.5 28 54 24 57.5 L40 57.5 C36 54 33.4 49.5 32.7 44.2 C34.3 47.5 37.7 49.8 42 49.8 C48.2 49.8 53.5 45 53.5 38 C53.5 27.5 40.5 16.5 32 6 Z" fill="${blackFill}"${blackStroke}/>
         </svg>
       `;
     case 'hearts':
       return `
         <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M32 55 C28 51.5 9 36.5 9 22.5 C9 14.5 15.2 9 22.5 9 C27 9 30.3 11.4 32 14.8 C33.7 11.4 37 9 41.5 9 C48.8 9 55 14.5 55 22.5 C55 36.5 36 51.5 32 55 Z" fill="#b71c1c" stroke="#f5d0a9" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M32 55 C28 51.5 9 36.5 9 22.5 C9 14.5 15.2 9 22.5 9 C27 9 30.3 11.4 32 14.8 C33.7 11.4 37 9 41.5 9 C48.8 9 55 14.5 55 22.5 C55 36.5 36 51.5 32 55 Z" fill="${redFill}"${redStroke}/>
         </svg>
       `;
     case 'diamonds':
       return `
         <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M32 6 C37 17.5 44.5 25 56 32 C44.5 39 37 46.5 32 58 C27 46.5 19.5 39 8 32 C19.5 25 27 17.5 32 6 Z" fill="#b71c1c" stroke="#f5d0a9" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M32 6 C37 17.5 44.5 25 56 32 C44.5 39 37 46.5 32 58 C27 46.5 19.5 39 8 32 C19.5 25 27 17.5 32 6 Z" fill="${redFill}"${redStroke}/>
         </svg>
       `;
     default:
       return '';
   }
+}
+
+const CLASSIC_PIP_LAYOUTS = {
+  2:  [{ x: 50, y: 14 }, { x: 50, y: 86, inv: true }],
+  3:  [{ x: 50, y: 14 }, { x: 50, y: 50 }, { x: 50, y: 86, inv: true }],
+  4:  [{ x: 24, y: 14 }, { x: 76, y: 14 }, { x: 24, y: 86, inv: true }, { x: 76, y: 86, inv: true }],
+  5:  [{ x: 24, y: 14 }, { x: 76, y: 14 }, { x: 50, y: 50 }, { x: 24, y: 86, inv: true }, { x: 76, y: 86, inv: true }],
+  6:  [{ x: 24, y: 14 }, { x: 76, y: 14 }, { x: 24, y: 50 }, { x: 76, y: 50 }, { x: 24, y: 86, inv: true }, { x: 76, y: 86, inv: true }],
+  7:  [{ x: 24, y: 14 }, { x: 76, y: 14 }, { x: 50, y: 32 }, { x: 24, y: 50 }, { x: 76, y: 50 }, { x: 24, y: 86, inv: true }, { x: 76, y: 86, inv: true }],
+  8:  [{ x: 24, y: 14 }, { x: 76, y: 14 }, { x: 50, y: 32 }, { x: 24, y: 50 }, { x: 76, y: 50 }, { x: 50, y: 68, inv: true }, { x: 24, y: 86, inv: true }, { x: 76, y: 86, inv: true }],
+  9:  [{ x: 24, y: 12 }, { x: 76, y: 12 }, { x: 24, y: 37 }, { x: 76, y: 37 }, { x: 50, y: 50 }, { x: 24, y: 63, inv: true }, { x: 76, y: 63, inv: true }, { x: 24, y: 88, inv: true }, { x: 76, y: 88, inv: true }],
+  10: [{ x: 24, y: 12 }, { x: 76, y: 12 }, { x: 50, y: 25 }, { x: 24, y: 37 }, { x: 76, y: 37 }, { x: 24, y: 63, inv: true }, { x: 76, y: 63, inv: true }, { x: 50, y: 75, inv: true }, { x: 24, y: 88, inv: true }, { x: 76, y: 88, inv: true }]
+};
+
+function getPipsHTML(rankValue, suitName) {
+  if (rankValue === 1) {
+    return `
+      <div class="card-ace-center">
+        <div class="card-ace-ring"></div>
+        ${getClassicSuitSVG(suitName, 'ace')}
+      </div>
+    `;
+  }
+  const coords = CLASSIC_PIP_LAYOUTS[rankValue] || [{ x: 50, y: 50 }];
+  const pipSvg = getClassicSuitSVG(suitName, 'pip');
+  const pips = coords.map(p =>
+    `<div class="card-pip${p.inv ? ' is-inverted' : ''}" style="left:${p.x}%;top:${p.y}%;">${pipSvg}</div>`
+  ).join('');
+  return `<div class="card-pips card-pips-${rankValue}">${pips}</div>`;
 }
 // --- Traditional Irish Pub Folk Background Music Playlist Player ---
 // Features 4 acoustic Irish Pub Folk tavern session tracks (Guitars, Fiddles, Whistle, Bodhrán, Mandolin)
@@ -3771,10 +3779,36 @@ class SolitaireGame {
     }
 
     const rankValue = card.rank || card.value || 1;
-    const imgSrc = getCardImagePath(card.suit, rankValue);
+    if (rankValue >= 11) {
+      el.classList.add('card-court');
+    }
+
+    const cornerSuitSVG = getClassicSuitSVG(card.suit, 'corner');
     const t = TRANSLATIONS[this.lang] || TRANSLATIONS.de;
     const suitLabel = (t.suitTitles && t.suitTitles[card.suit]) || card.suit;
-    el.innerHTML = `<img class="card-face-img" src="${imgSrc}" alt="${card.label} ${suitLabel}" draggable="false">`;
+    let centerHTML = '';
+    if (rankValue >= 11) {
+      const portraitSrc = getCourtPortraitPath(card.suit, rankValue);
+      centerHTML = `
+        <div class="card-court-portrait">
+          <img class="card-portrait-img" src="${portraitSrc}" alt="${card.label} ${suitLabel}" draggable="false">
+        </div>
+      `;
+    } else {
+      centerHTML = getPipsHTML(rankValue, card.suit);
+    }
+
+    el.innerHTML = `
+      <div class="card-corner top-left">
+        <span class="card-rank">${card.label}</span>
+        <span class="card-corner-suit">${cornerSuitSVG}</span>
+      </div>
+      ${centerHTML}
+      <div class="card-corner bottom-right">
+        <span class="card-rank">${card.label}</span>
+        <span class="card-corner-suit">${cornerSuitSVG}</span>
+      </div>
+    `;
 
     return el;
   }
@@ -3805,7 +3839,7 @@ class SolitaireGame {
     const visibleCount = this.drawMode === 3 ? Math.min(3, len) : 1;
     const startIndex = len - visibleCount;
     const slotWidth = this.dom.waste.clientWidth || 125;
-    const fanStep = Math.max(16, Math.round(slotWidth * 0.21));
+    const fanStep = Math.max(20, Math.round(slotWidth * 0.24));
 
     for (let i = startIndex; i < len; i++) {
       const card = this.waste[i];
@@ -3835,7 +3869,7 @@ class SolitaireGame {
       } else {
         const watermark = document.createElement('span');
         watermark.className = 'slot-watermark';
-        watermark.innerHTML = getClassicSuitSVG(SUITS[fIdx].name);
+        watermark.innerHTML = getClassicSuitSVG(SUITS[fIdx].name, 'watermark');
         slot.appendChild(watermark);
       }
     });
@@ -3870,8 +3904,8 @@ class SolitaireGame {
 
       const cardWidth = slot.clientWidth || 125;
       const cardHeight = cardWidth * (7 / 5);
-      const faceUpOffset = Math.max(18, Math.round(cardHeight * 0.215));
-      const faceDownOffset = Math.max(8, Math.round(cardHeight * 0.08));
+      const faceUpOffset = Math.max(24, Math.round(cardHeight * 0.22));
+      const faceDownOffset = Math.max(9, Math.round(cardHeight * 0.08));
 
       let topOffset = 0;
       col.forEach((card, cardIdx) => {

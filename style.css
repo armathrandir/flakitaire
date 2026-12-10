@@ -559,10 +559,9 @@ body.is-pointer-dragging * {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('Kartenbilder/00_Rueckseite.png');
+  background-image: url('cards/back.png');
   background-size: cover;
   background-position: center;
-  transform: scale(1.10);
   transition: filter 0.2s ease;
 }
 
@@ -583,69 +582,58 @@ body.is-pointer-dragging * {
 /* Face-up Card */
 .card.face-up {
   background: #ffffff;
-  border: 1px solid #c9c0b1;
-  box-shadow: var(--card-shadow);
+  border: 1px solid #c5bba8;
+  box-shadow: var(--card-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
   padding: 0;
   overflow: hidden;
-}
-
-.card-face-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transform: scale(1.13);
-  display: block;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
 }
 
 /* Classic suit text colors: Schwarz (Kreuz & Pik) ⇄ Rot (Herz & Karo) */
 .card.suit-clubs,
 .card.suit-spades {
-  color: #1a1a1a;
+  color: #161616;
 }
 
 .card.suit-hearts,
 .card.suit-diamonds {
-  color: #9e1b1b;
+  color: #b71c1c;
 }
 
-/* Foundation Classic Suit Watermark */
-.suit-svg-watermark {
-  width: clamp(34px, 4.6vw, 52px);
-  height: clamp(34px, 4.6vw, 52px);
-  display: block;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
-}
-
-/* Card Corners - Rank and optional corner suit symbol */
+/* Card Corners - Bold, High-Visibility Rank & Suit Indices */
 .card-corner {
+  position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  line-height: 1;
-  padding: 2px 4px;
-  position: relative;
-  z-index: 2;
+  line-height: 0.95;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .card-corner.top-left {
-  align-self: flex-start;
+  top: 5px;
+  left: 5px;
 }
 
 .card-corner.bottom-right {
-  align-self: flex-end;
+  bottom: 5px;
+  right: 5px;
   transform: rotate(180deg);
 }
 
 .card-rank {
-  font-size: clamp(0.95rem, 1.45vw, 1.35rem);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.05rem, 1.75vw, 1.48rem);
   font-weight: 800;
-  letter-spacing: -0.5px;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.98), 0 0 4px rgba(255, 255, 255, 0.9);
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+  text-shadow:
+    -1.5px -1.5px 0 #ffffff,
+     1.5px -1.5px 0 #ffffff,
+    -1.5px  1.5px 0 #ffffff,
+     1.5px  1.5px 0 #ffffff,
+     0px    0px   4px #ffffff;
 }
 
 .card-corner-suit {
@@ -653,45 +641,49 @@ body.is-pointer-dragging * {
   align-items: center;
   justify-content: center;
   margin-top: 2px;
+  filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 1px #ffffff);
 }
 
-/* SVG Shot Glass Icons */
-.shot-svg {
+/* Classic SVG Suit Icons */
+.suit-svg {
   display: block;
-  overflow: visible;
-  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.22));
 }
 
-.shot-svg-corner {
-  width: clamp(12px, 1.6vw, 18px);
-  height: clamp(15px, 2.0vw, 22px);
+.suit-svg-corner {
+  width: clamp(12px, 1.45vw, 17px);
+  height: clamp(12px, 1.45vw, 17px);
 }
 
-.shot-svg-small {
-  width: clamp(14px, 1.8vw, 18px);
-  height: clamp(18px, 2.3vw, 23px);
+.suit-svg-pip {
+  width: clamp(18px, 2.3vw, 27px);
+  height: clamp(18px, 2.3vw, 27px);
 }
 
-.shot-svg-large {
-  width: clamp(34px, 4.4vw, 44px);
-  height: clamp(42px, 5.5vw, 55px);
+.suit-svg-ace {
+  width: clamp(40px, 5.2vw, 62px);
+  height: clamp(40px, 5.2vw, 62px);
+  position: relative;
+  z-index: 2;
 }
 
-.shot-svg-watermark {
-  width: clamp(42px, 5.4vw, 54px);
-  height: clamp(52px, 6.7vw, 67px);
+.suit-svg-watermark {
+  width: clamp(34px, 4.6vw, 52px);
+  height: clamp(34px, 4.6vw, 52px);
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
 }
 
 /* ==========================================================================
-   Pip Layouts: Number Cards (1 to 10 Shot Glasses)
+   Pip Layouts: Classic Number Cards (A and 2 to 10)
    ========================================================================== */
 .card-pips {
   position: absolute;
-  top: 18px;
-  bottom: 18px;
-  left: 6px;
-  right: 6px;
+  top: 11%;
+  bottom: 11%;
+  left: 22%;
+  right: 22%;
   pointer-events: none;
+  z-index: 1;
 }
 
 .card-pip {
@@ -702,46 +694,63 @@ body.is-pointer-dragging * {
   transform: translate(-50%, -50%);
 }
 
-/* All number cards (2 to 10) have the exact same icon size, perfectly matching card 3 */
-.card-pip .shot-svg-pip {
-  width: clamp(21px, 2.7vw, 29px);
-  height: clamp(26px, 3.4vw, 36px);
+.card-pip.is-inverted {
+  transform: translate(-50%, -50%) rotate(180deg);
 }
 
-/* Aces (1) have a prominent, larger center symbol */
-.card-pips-1 .shot-svg-pip {
-  width: clamp(30px, 4.0vw, 42px);
-  height: clamp(38px, 5.0vw, 54px);
+.card-pips-9 .suit-svg-pip,
+.card-pips-10 .suit-svg-pip {
+  width: clamp(16px, 2.05vw, 24px);
+  height: clamp(16px, 2.05vw, 24px);
 }
 
-/* ==========================================================================
-   Court / Picture Cards (J, Q, K) - Single-Direction Berliner Bild Figures
-   ========================================================================== */
-.card-court-figure {
+.card-ace-center {
   position: absolute;
-  inset: 0;
+  inset: 14% 16%;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 1.5px solid rgba(181, 148, 73, 0.55);
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-ace-ring {
+  position: absolute;
+  width: 68%;
+  aspect-ratio: 1 / 1;
+  border: 1.5px dashed rgba(181, 148, 73, 0.65);
+  border-radius: 50%;
+}
+
+/* ==========================================================================
+   Court / Picture Cards (B, D, K) - Unmirrored Source Portraits
+   ========================================================================== */
+.card-court-portrait {
+  position: absolute;
+  top: 7%;
+  bottom: 5%;
+  left: 5%;
+  right: 5%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 2px solid #c5a55a;
   pointer-events: none;
   overflow: hidden;
   z-index: 1;
 }
 
-.card-court-figure .court-svg {
+.card-portrait-img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
   display: block;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
-}
-
-.card-court .card-rank-bottom {
-  text-shadow:
-    -1.2px -1.2px 0 #faf6ed,
-     1.2px -1.2px 0 #faf6ed,
-    -1.2px  1.2px 0 #faf6ed,
-     1.2px  1.2px 0 #faf6ed,
-     0px    0px   4px rgba(250, 246, 237, 0.95);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* Selected Card Highlight */
@@ -1595,51 +1604,46 @@ body.is-pointer-dragging * {
     padding: 0;
   }
 
-  .card-rank {
-    font-size: clamp(0.68rem, 2.1vw, 0.88rem);
-  }
-
   .card-corner.top-left {
     top: 2px;
-    left: 3px;
+    left: 2px;
   }
 
   .card-corner.bottom-right {
     bottom: 2px;
-    right: 3px;
+    right: 2px;
   }
 
-  .shot-svg-small {
-    width: 11px;
-    height: 14px;
+  .card-rank {
+    font-size: clamp(0.76rem, 3.1vw, 0.95rem);
   }
 
-  .shot-svg-corner {
-    width: 9px;
-    height: 12px;
+  .suit-svg-corner {
+    width: clamp(9px, 2.3vw, 11px);
+    height: clamp(9px, 2.3vw, 11px);
   }
 
   .card-pips {
-    top: 11px;
-    bottom: 11px;
-    left: 3px;
-    right: 3px;
+    top: 13%;
+    bottom: 13%;
+    left: 24%;
+    right: 24%;
   }
 
-  /* All number cards (2 to 10) have unified scaled icon size on mobile to prevent overlapping */
-  .card-pip .shot-svg-pip {
-    width: clamp(8.5px, 2.2vw, 10px);
-    height: clamp(10.5px, 2.8vw, 12.5px);
+  .suit-svg-pip {
+    width: clamp(9px, 2.4vw, 12px);
+    height: clamp(9px, 2.4vw, 12px);
   }
 
-  /* Aces (1) remain prominent and larger */
-  .card-pips-1 .shot-svg-pip {
-    width: clamp(16px, 4.2vw, 19px);
-    height: clamp(20px, 5.2vw, 24px);
+  .card-pips-9 .suit-svg-pip,
+  .card-pips-10 .suit-svg-pip {
+    width: clamp(8px, 2.1vw, 10.5px);
+    height: clamp(8px, 2.1vw, 10.5px);
   }
 
-  .card-pips-container {
-    padding: 6px 2px;
+  .suit-svg-ace {
+    width: clamp(20px, 5.4vw, 28px);
+    height: clamp(20px, 5.4vw, 28px);
   }
 
   .empty-tableau-base {
