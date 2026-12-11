@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#147a3d"/>
+      <stop offset="100%" stop-color="#08381b"/>
+    </linearGradient>
+    <linearGradient id="backGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#12753a"/>
+      <stop offset="100%" stop-color="#094420"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.6" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded tavern forest-green badge with gold rim -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bgGrad)" stroke="#d8b24c" stroke-width="2.5"/>
+
+  <!-- Left tilted emerald card back -->
+  <g transform="translate(24 34) rotate(-13)" filter="url(#cardShadow)">
+    <rect x="-13" y="-18" width="26" height="36" rx="4" fill="url(#backGrad)" stroke="#e2c060" stroke-width="1.6"/>
+    <rect x="-9.5" y="-14.5" width="19" height="29" rx="2.2" fill="none" stroke="#e2c060" stroke-width="0.9" stroke-opacity="0.65"/>
+    <polygon points="0,-6 4.5,0 0,6 -4.5,0" fill="#e2c060" fill-opacity="0.75"/>
+  </g>
+
+  <!-- Right tilted front playing card with bold crimson heart -->
+  <g transform="translate(38 32) rotate(8)" filter="url(#cardShadow)">
+    <rect x="-14" y="-19.5" width="28" height="39" rx="4" fill="#ffffff" stroke="#d6cbb8" stroke-width="1.4"/>
+    <path d="M0 10.5 C-2 8.7 -10.5 2 -10.5 -4.2 C-10.5 -8.2 -7.4 -10.8 -4 -10.8 C-1.8 -10.8 -0.4 -9.5 0 -7.9 C0.4 -9.5 1.8 -10.8 4 -10.8 C7.4 -10.8 10.5 -8.2 10.5 -4.2 C10.5 2 2 8.7 0 10.5 Z" fill="#c62828"/>
+  </g>
+</svg>
