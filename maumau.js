@@ -13,8 +13,8 @@ const MAUMAU_STORAGE_KEYS = {
   WINS: 'flakitaire_mm_wins'
 };
 
-const MAUMAU_ACTION_DELAY_MS = 2000;
-const AI_RESUME_DELAY_MS = 400;
+const MAUMAU_POST_ACTION_DELAY_MS = 1000;
+const MAUMAU_AI_THINK_DELAY_MS = 1000;
 const MAX_HISTORY_ENTRIES = 6;
 const VISIBLE_HISTORY_ENTRIES = 4;
 
@@ -963,22 +963,18 @@ class MauMauGame {
       if (pendingWinPlayer) {
         this.finishRound(pendingWinPlayer);
       } else {
-        this.advanceTurn(steps, true);
+        this.advanceTurn(steps);
       }
-    }, MAUMAU_ACTION_DELAY_MS);
+    }, MAUMAU_POST_ACTION_DELAY_MS);
   }
 
-  advanceTurn(steps = 1, immediateAI = false) {
+  advanceTurn(steps = 1) {
     this.hasDrawnThisTurn = false;
     this.humanSaidMau = false;
     this.currentPlayerIdx = (this.currentPlayerIdx + steps) % this.players.length;
     this.render();
     if (!this.roundOver && this.currentPlayerIdx !== 0) {
-      if (immediateAI) {
-        this.executeAITurn();
-      } else {
-        this.scheduleAITurn();
-      }
+      this.scheduleAITurn();
     }
   }
 
@@ -1151,7 +1147,7 @@ class MauMauGame {
   scheduleAITurn() {
     if (this.aiTimer) clearTimeout(this.aiTimer);
     if (!this.active || this.roundOver || this.turnTransitioning || this.currentPlayerIdx === 0) return;
-    this.aiTimer = setTimeout(() => this.executeAITurn(), AI_RESUME_DELAY_MS);
+    this.aiTimer = setTimeout(() => this.executeAITurn(), MAUMAU_AI_THINK_DELAY_MS);
   }
 
   chooseBestAICard(player, playable) {
@@ -1204,7 +1200,7 @@ class MauMauGame {
           if (this.active && !this.roundOver && this.currentPlayerIdx === this.players.indexOf(player)) {
             this.playAICard(player, drawn[0]);
           }
-        }, MAUMAU_ACTION_DELAY_MS);
+        }, MAUMAU_POST_ACTION_DELAY_MS);
         return;
       }
       this.completeActionAndAdvance(1, null);
