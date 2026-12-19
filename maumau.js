@@ -10,7 +10,16 @@
 const MAUMAU_STORAGE_KEYS = {
   SELECTED_OPPONENTS: 'flakitaire_mm_selected_opponents',
   ROUNDS: 'flakitaire_mm_rounds',
-  WINS: 'flakitaire_mm_wins'
+  WINS: 'flakitaire_mm_wins',
+  RULES: 'flakitaire_mm_rules'
+};
+
+const MAUMAU_DEFAULT_RULES = {
+  skipCard: 'ace',
+  noJackOnJack: true,
+  noFinishOnAce: false,
+  noFinishOnJack: false,
+  nineReverses: false
 };
 
 const MAUMAU_POST_ACTION_DELAY_MS = 1000;
@@ -73,7 +82,18 @@ const MAUMAU_I18N = {
     suitNames: { clubs: 'Kreuz', spades: 'Pik', hearts: 'Herz', diamonds: 'Karo' },
     activeSuitLabel: (suit) => `Gewünscht: ${suit}`,
     penaltyBadge: (n) => `+${n} Strafkarten aktiv`,
-    legendHtml: '🂡 <strong>Mau Mau (32 Karten):</strong> <strong>7</strong> = +2 ziehen &middot; <strong>8</strong> = Aussetzen &middot; <strong>B</strong> = Farbe wünschen &middot; Bei vorletzter Karte <strong>Mau!</strong> rufen',
+    legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 Karten):</strong> <strong>7</strong> = +2 ziehen &middot; <strong>${skipLbl}</strong> = Aussetzen &middot; <strong>B</strong> = Farbe wünschen${nineRev ? ' &middot; <strong>9</strong> = Richtungswechsel' : ''} &middot; Bei vorletzter Karte <strong>Mau!</strong> rufen`,
+    rulesSectionTitle: 'Mau Mau Regeln',
+    ruleSkipCard: 'Aussetzen-Karte:',
+    ruleSkipAce: 'Ass (A)',
+    ruleSkipEight: '8',
+    ruleNoJackOnJack: 'Bube darf nicht auf Bube gelegt werden',
+    ruleNoFinishAce: 'Letzte Karte darf kein Ass sein',
+    ruleNoFinishJack: 'Letzte Karte darf kein Bube sein',
+    ruleNineReverses: 'Richtungswechsel bei 9',
+    toastNoFinishOnAce: 'Du darfst nicht mit einem Ass aufhören! Ziehe eine Karte.',
+    toastNoFinishOnJack: 'Du darfst nicht mit einem Buben aufhören! Ziehe eine Karte.',
+    toastReversed: 'Richtungswechsel!',
     toastMauReady: 'Mau! gerufen!',
     toastForgotMau: (name) => name === 'Du' ? '"Mau!" vergessen! +2 Strafkarten!' : `${name} hat "Mau!" vergessen! +2 Strafkarten!`,
     toastCalledMau: (name) => `${name}: Mau!`,
@@ -136,7 +156,18 @@ const MAUMAU_I18N = {
     suitNames: { clubs: 'Clubs', spades: 'Spades', hearts: 'Hearts', diamonds: 'Diamonds' },
     activeSuitLabel: (suit) => `Suit: ${suit}`,
     penaltyBadge: (n) => `+${n} draw penalty active`,
-    legendHtml: '🂡 <strong>Mau Mau (32 cards):</strong> <strong>7</strong> = draw +2 &middot; <strong>8</strong> = skip &middot; <strong>J</strong> = choose suit &middot; Call <strong>Mau!</strong> on last 2 cards',
+    legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 cards):</strong> <strong>7</strong> = draw +2 &middot; <strong>${skipLbl}</strong> = skip &middot; <strong>J</strong> = choose suit${nineRev ? ' &middot; <strong>9</strong> = reverse' : ''} &middot; Call <strong>Mau!</strong> on last 2 cards`,
+    rulesSectionTitle: 'Mau Mau Rules',
+    ruleSkipCard: 'Skip card:',
+    ruleSkipAce: 'Ace (A)',
+    ruleSkipEight: '8',
+    ruleNoJackOnJack: 'No Jack on Jack',
+    ruleNoFinishAce: 'Cannot finish on an Ace',
+    ruleNoFinishJack: 'Cannot finish on a Jack',
+    ruleNineReverses: '9 reverses direction',
+    toastNoFinishOnAce: 'You cannot finish on an Ace! Draw a card.',
+    toastNoFinishOnJack: 'You cannot finish on a Jack! Draw a card.',
+    toastReversed: 'Direction reversed!',
     toastMauReady: 'Mau! called!',
     toastForgotMau: (name) => name === 'You' ? 'Forgot "Mau!" +2 penalty cards!' : `${name} forgot "Mau!" +2 cards!`,
     toastCalledMau: (name) => `${name}: Mau!`,
@@ -199,7 +230,18 @@ const MAUMAU_I18N = {
     suitNames: { clubs: 'Tréboles', spades: 'Picas', hearts: 'Corazones', diamonds: 'Diamantes' },
     activeSuitLabel: (suit) => `Palo: ${suit}`,
     penaltyBadge: (n) => `+${n} penalización activa`,
-    legendHtml: '🂡 <strong>Mau Mau (32 cartas):</strong> <strong>7</strong> = +2 &middot; <strong>8</strong> = saltar &middot; <strong>J</strong> = elegir palo &middot; Di <strong>¡Mau!</strong> con 2 cartas',
+    legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 cartas):</strong> <strong>7</strong> = +2 &middot; <strong>${skipLbl}</strong> = saltar &middot; <strong>J</strong> = elegir palo${nineRev ? ' &middot; <strong>9</strong> = cambio de sentido' : ''} &middot; Di <strong>¡Mau!</strong> con 2 cartas`,
+    rulesSectionTitle: 'Reglas de Mau Mau',
+    ruleSkipCard: 'Carta para saltar:',
+    ruleSkipAce: 'As (A)',
+    ruleSkipEight: '8',
+    ruleNoJackOnJack: 'No J sobre J',
+    ruleNoFinishAce: 'No terminar con un As',
+    ruleNoFinishJack: 'No terminar con una J',
+    ruleNineReverses: 'El 9 cambia el sentido',
+    toastNoFinishOnAce: '¡No puedes terminar con un As! Roba una carta.',
+    toastNoFinishOnJack: '¡No puedes terminar con una J! Roba una carta.',
+    toastReversed: '¡Cambio de sentido!',
     toastMauReady: '¡Mau! cantado',
     toastForgotMau: (name) => name === 'Tú' ? '¡Olvidaste "Mau"! +2 cartas' : `¡${name} olvidó "Mau"! +2 cartas`,
     toastCalledMau: (name) => `${name}: ¡Mau!`,
@@ -262,7 +304,18 @@ const MAUMAU_I18N = {
     suitNames: { clubs: 'Трефы', spades: 'Пики', hearts: 'Черви', diamonds: 'Бубны' },
     activeSuitLabel: (suit) => `Масть: ${suit}`,
     penaltyBadge: (n) => `Штраф: +${n}`,
-    legendHtml: '🂡 <strong>Мау-Мау (32 карты):</strong> <strong>7</strong> = +2 &middot; <strong>8</strong> = пропуск &middot; <strong>J</strong> = выбор масти &middot; На предпоследней карте жми <strong>Мау!</strong>',
+    legendHtml: (skipLbl, nineRev) => `🂡 <strong>Мау-Мау (32 карты):</strong> <strong>7</strong> = +2 &middot; <strong>${skipLbl}</strong> = пропуск &middot; <strong>J</strong> = выбор масти${nineRev ? ' &middot; <strong>9</strong> = разворот' : ''} &middot; На предпоследней карте жми <strong>Мау!</strong>`,
+    rulesSectionTitle: 'Правила Мау-Мау',
+    ruleSkipCard: 'Карта пропуска:',
+    ruleSkipAce: 'Туз (A)',
+    ruleSkipEight: '8',
+    ruleNoJackOnJack: 'Валет на валета запрещён',
+    ruleNoFinishAce: 'Нельзя закончить тузом',
+    ruleNoFinishJack: 'Нельзя закончить валетом',
+    ruleNineReverses: '9 меняет направление',
+    toastNoFinishOnAce: 'Нельзя закончить тузом! Возьмите карту.',
+    toastNoFinishOnJack: 'Нельзя закончить валетом! Возьмите карту.',
+    toastReversed: 'Смена направления!',
     toastMauReady: 'Мау! объявлено!',
     toastForgotMau: (name) => name === 'Вы' ? 'Забыли «Мау!» +2 карты!' : `${name} забыл «Мау!» +2 карты!`,
     toastCalledMau: (name) => `${name}: Мау!`,
@@ -325,7 +378,18 @@ const MAUMAU_I18N = {
     suitNames: { clubs: 'Klöver', spades: 'Spader', hearts: 'Hjärter', diamonds: 'Ruter' },
     activeSuitLabel: (suit) => `Färg: ${suit}`,
     penaltyBadge: (n) => `+${n} straffkort`,
-    legendHtml: '🂡 <strong>Mau Mau (32 kort):</strong> <strong>7</strong> = +2 &middot; <strong>8</strong> = stå över &middot; <strong>J</strong> = välj färg &middot; Ropa <strong>Mau!</strong> på näst sista kortet',
+    legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 kort):</strong> <strong>7</strong> = +2 &middot; <strong>${skipLbl}</strong> = stå över &middot; <strong>J</strong> = välj färg${nineRev ? ' &middot; <strong>9</strong> = byt riktning' : ''} &middot; Ropa <strong>Mau!</strong> på näst sista kortet`,
+    rulesSectionTitle: 'Mau Mau-regler',
+    ruleSkipCard: 'Stå över-kort:',
+    ruleSkipAce: 'Ess (A)',
+    ruleSkipEight: '8',
+    ruleNoJackOnJack: 'Ingen knekt på knekt',
+    ruleNoFinishAce: 'Kan inte avsluta med ess',
+    ruleNoFinishJack: 'Kan inte avsluta med knekt',
+    ruleNineReverses: '9 byter riktning',
+    toastNoFinishOnAce: 'Du får inte avsluta med ett ess! Dra ett kort.',
+    toastNoFinishOnJack: 'Du får inte avsluta med en knekt! Dra ett kort.',
+    toastReversed: 'Riktningsbyte!',
     toastMauReady: 'Mau! ropat!',
     toastForgotMau: (name) => name === 'Du' ? 'Glömde "Mau!" +2 kort!' : `${name} glömde "Mau!" +2 kort!`,
     toastCalledMau: (name) => `${name}: Mau!`,
@@ -388,7 +452,18 @@ const MAUMAU_I18N = {
     suitNames: { clubs: 'Fiori', spades: 'Picche', hearts: 'Cuori', diamonds: 'Quadri' },
     activeSuitLabel: (suit) => `Seme: ${suit}`,
     penaltyBadge: (n) => `+${n} penalità attiva`,
-    legendHtml: '🂡 <strong>Mau Mau (32 carte):</strong> <strong>7</strong> = +2 &middot; <strong>8</strong> = salta &middot; <strong>J</strong> = cambia seme &middot; Chiama <strong>Mau!</strong> con 2 carte',
+    legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 carte):</strong> <strong>7</strong> = +2 &middot; <strong>${skipLbl}</strong> = salta &middot; <strong>J</strong> = cambia seme${nineRev ? ' &middot; <strong>9</strong> = cambio giro' : ''} &middot; Chiama <strong>Mau!</strong> con 2 carte`,
+    rulesSectionTitle: 'Regole Mau Mau',
+    ruleSkipCard: 'Carta salta turno:',
+    ruleSkipAce: 'Asso (A)',
+    ruleSkipEight: '8',
+    ruleNoJackOnJack: 'Niente Fante su Fante',
+    ruleNoFinishAce: 'Non si può chiudere con un Asso',
+    ruleNoFinishJack: 'Non si può chiudere con un Fante',
+    ruleNineReverses: 'Il 9 inverte il giro',
+    toastNoFinishOnAce: 'Non puoi chiudere con un Asso! Pesca una carta.',
+    toastNoFinishOnJack: 'Non puoi chiudere con un Fante! Pesca una carta.',
+    toastReversed: 'Cambio di giro!',
     toastMauReady: 'Mau! chiamato!',
     toastForgotMau: (name) => name === 'Tu' ? 'Hai dimenticato "Mau!" +2 carte!' : `${name} ha dimenticato "Mau!" +2 carte!`,
     toastCalledMau: (name) => `${name}: Mau!`,
@@ -421,6 +496,8 @@ class MauMauGame {
 
     this.selectedOpponentIds = this.loadSelectedOpponents();
     this.draftOpponentIds = this.selectedOpponentIds.slice();
+    this.rules = this.loadRules();
+    this.playDirection = 1;
     this.roundsPlayed = parseInt(localStorage.getItem(MAUMAU_STORAGE_KEYS.ROUNDS) || '0', 10) || 0;
     this.winsCount = parseInt(localStorage.getItem(MAUMAU_STORAGE_KEYS.WINS) || '0', 10) || 0;
 
@@ -447,9 +524,62 @@ class MauMauGame {
 
     this.initDOM();
     this.initEvents();
+    this.syncRuleInputs();
     this.populateSuitPickerIcons();
     this.renderRosterGrid();
     this.updateUIText();
+  }
+
+  loadRules() {
+    try {
+      const raw = localStorage.getItem(MAUMAU_STORAGE_KEYS.RULES);
+      if (!raw) return { ...MAUMAU_DEFAULT_RULES };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return { ...MAUMAU_DEFAULT_RULES };
+      return {
+        skipCard: parsed.skipCard === '8' ? '8' : 'ace',
+        noJackOnJack: typeof parsed.noJackOnJack === 'boolean' ? parsed.noJackOnJack : MAUMAU_DEFAULT_RULES.noJackOnJack,
+        noFinishOnAce: typeof parsed.noFinishOnAce === 'boolean' ? parsed.noFinishOnAce : MAUMAU_DEFAULT_RULES.noFinishOnAce,
+        noFinishOnJack: typeof parsed.noFinishOnJack === 'boolean' ? parsed.noFinishOnJack : MAUMAU_DEFAULT_RULES.noFinishOnJack,
+        nineReverses: typeof parsed.nineReverses === 'boolean' ? parsed.nineReverses : MAUMAU_DEFAULT_RULES.nineReverses
+      };
+    } catch (e) {
+      return { ...MAUMAU_DEFAULT_RULES };
+    }
+  }
+
+  saveRules() {
+    try {
+      localStorage.setItem(MAUMAU_STORAGE_KEYS.RULES, JSON.stringify(this.rules));
+    } catch (e) {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+
+  getSkipRank() {
+    return this.rules.skipCard === '8' ? 8 : 1;
+  }
+
+  getNextPlayerIdx(steps = 1) {
+    const len = this.players.length;
+    if (len === 0) return 0;
+    return ((this.currentPlayerIdx + steps * this.playDirection) % len + len) % len;
+  }
+
+  syncRuleInputs() {
+    if (this.dom.selectSkipCard) this.dom.selectSkipCard.value = this.rules.skipCard;
+    if (this.dom.toggleNoJackOnJack) this.dom.toggleNoJackOnJack.checked = this.rules.noJackOnJack;
+    if (this.dom.toggleNoFinishAce) this.dom.toggleNoFinishAce.checked = this.rules.noFinishOnAce;
+    if (this.dom.toggleNoFinishJack) this.dom.toggleNoFinishJack.checked = this.rules.noFinishOnJack;
+    if (this.dom.toggleNineReverses) this.dom.toggleNineReverses.checked = this.rules.nineReverses;
+  }
+
+  updateLegend() {
+    const el = document.getElementById('mm-legend-text');
+    if (el) {
+      const skipLbl = this.rules.skipCard === '8' ? '8' : 'A';
+      el.innerHTML = this.t.legendHtml(skipLbl, this.rules.nineReverses);
+    }
   }
 
   get t() {
@@ -520,7 +650,12 @@ class MauMauGame {
       winTitle: document.getElementById('mm-win-title'),
       winDesc: document.getElementById('mm-win-desc'),
       winStandings: document.getElementById('mm-win-standings'),
-      btnPlayAgain: document.getElementById('btn-mm-play-again')
+      btnPlayAgain: document.getElementById('btn-mm-play-again'),
+      selectSkipCard: document.getElementById('select-mm-skip-card'),
+      toggleNoJackOnJack: document.getElementById('toggle-mm-no-jack-on-jack'),
+      toggleNoFinishAce: document.getElementById('toggle-mm-no-finish-ace'),
+      toggleNoFinishJack: document.getElementById('toggle-mm-no-finish-jack'),
+      toggleNineReverses: document.getElementById('toggle-mm-nine-reverses')
     };
   }
 
@@ -543,6 +678,49 @@ class MauMauGame {
     }
     if (this.dom.btnPlayAgain) {
       this.dom.btnPlayAgain.addEventListener('click', () => this.startNewGame());
+    }
+    const onRuleChange = (updater) => {
+      updater();
+      this.saveRules();
+      this.updateLegend();
+      if (this.active && this.players.length > 0) {
+        this.render();
+      }
+    };
+    if (this.dom.selectSkipCard) {
+      this.dom.selectSkipCard.addEventListener('change', (e) => {
+        onRuleChange(() => {
+          this.rules.skipCard = e.target.value === '8' ? '8' : 'ace';
+        });
+      });
+    }
+    if (this.dom.toggleNoJackOnJack) {
+      this.dom.toggleNoJackOnJack.addEventListener('change', (e) => {
+        onRuleChange(() => {
+          this.rules.noJackOnJack = Boolean(e.target.checked);
+        });
+      });
+    }
+    if (this.dom.toggleNoFinishAce) {
+      this.dom.toggleNoFinishAce.addEventListener('change', (e) => {
+        onRuleChange(() => {
+          this.rules.noFinishOnAce = Boolean(e.target.checked);
+        });
+      });
+    }
+    if (this.dom.toggleNoFinishJack) {
+      this.dom.toggleNoFinishJack.addEventListener('change', (e) => {
+        onRuleChange(() => {
+          this.rules.noFinishOnJack = Boolean(e.target.checked);
+        });
+      });
+    }
+    if (this.dom.toggleNineReverses) {
+      this.dom.toggleNineReverses.addEventListener('change', (e) => {
+        onRuleChange(() => {
+          this.rules.nineReverses = Boolean(e.target.checked);
+        });
+      });
     }
     if (this.dom.btnOpponents) {
       this.dom.btnOpponents.addEventListener('click', () => this.openSetupModal());
@@ -994,7 +1172,15 @@ class MauMauGame {
     setTxt('mm-suit-label-spades', t.suitNames.spades);
     setTxt('mm-suit-label-hearts', t.suitNames.hearts);
     setTxt('mm-suit-label-diamonds', t.suitNames.diamonds);
-    setHtml('mm-legend-text', t.legendHtml);
+    setTxt('section-mm-rules-title', t.rulesSectionTitle);
+    setTxt('label-mm-skip-card', t.ruleSkipCard);
+    setTxt('opt-mm-skip-ace', t.ruleSkipAce);
+    setTxt('opt-mm-skip-8', t.ruleSkipEight);
+    setTxt('label-mm-no-jack-on-jack', t.ruleNoJackOnJack);
+    setTxt('label-mm-no-finish-ace', t.ruleNoFinishAce);
+    setTxt('label-mm-no-finish-jack', t.ruleNoFinishJack);
+    setTxt('label-mm-nine-reverses', t.ruleNineReverses);
+    this.updateLegend();
   }
 
   buildSkatDeck() {
@@ -1059,6 +1245,7 @@ class MauMauGame {
     this.turnTransitioning = false;
     this.humanSaidMau = false;
     this.pendingDrawCount = 0;
+    this.playDirection = 1;
     this.currentPlayerIdx = 0;
 
     if (this.dom.suitModal) this.dom.suitModal.classList.add('hidden');
@@ -1090,7 +1277,10 @@ class MauMauGame {
       }
     }
 
-    let starterIdx = this.deck.findIndex((c) => c.rank !== 7 && c.rank !== 8 && c.rank !== 11);
+    const skipRank = this.getSkipRank();
+    let starterIdx = this.deck.findIndex((c) =>
+      c.rank !== 7 && c.rank !== skipRank && c.rank !== 11 && (!this.rules.nineReverses || c.rank !== 9)
+    );
     if (starterIdx === -1) starterIdx = this.deck.length - 1;
     const starter = this.deck.splice(starterIdx, 1)[0];
     this.discard.push(starter);
@@ -1106,14 +1296,19 @@ class MauMauGame {
     return this.discard.length > 0 ? this.discard[this.discard.length - 1] : null;
   }
 
-  canPlayCard(card) {
+  canPlayCard(card, player = null) {
     const top = this.getTopDiscard();
     if (!top) return true;
+    const actor = player || this.players[this.currentPlayerIdx] || null;
+    if (actor && actor.hand.length === 1) {
+      if (this.rules.noFinishOnAce && card.rank === 1) return false;
+      if (this.rules.noFinishOnJack && card.rank === 11) return false;
+    }
     if (this.pendingDrawCount > 0) {
       return card.rank === 7;
     }
     if (card.rank === 11) {
-      return top.rank !== 11;
+      return this.rules.noJackOnJack ? top.rank !== 11 : true;
     }
     return card.suit === this.activeSuit || card.rank === top.rank;
   }
@@ -1195,7 +1390,7 @@ class MauMauGame {
 
   advanceTurn(steps = 1) {
     this.humanSaidMau = false;
-    this.currentPlayerIdx = (this.currentPlayerIdx + steps) % this.players.length;
+    this.currentPlayerIdx = this.getNextPlayerIdx(steps);
     this.render();
     if (!this.roundOver && this.currentPlayerIdx !== 0) {
       this.scheduleAITurn();
@@ -1239,11 +1434,15 @@ class MauMauGame {
     const card = human.hand[cardIndex];
     if (!card) return;
 
-    if (!this.canPlayCard(card)) {
+    if (!this.canPlayCard(card, human)) {
       const top = this.getTopDiscard();
-      if (this.pendingDrawCount > 0) {
+      if (human.hand.length === 1 && this.rules.noFinishOnAce && card.rank === 1) {
+        this.notify(this.t.toastNoFinishOnAce);
+      } else if (human.hand.length === 1 && this.rules.noFinishOnJack && card.rank === 11) {
+        this.notify(this.t.toastNoFinishOnJack);
+      } else if (this.pendingDrawCount > 0) {
         this.notify(this.t.toastMustCounterSeven(this.pendingDrawCount));
-      } else if (card.rank === 11 && top && top.rank === 11) {
+      } else if (card.rank === 11 && this.rules.noJackOnJack && top && top.rank === 11) {
         this.notify(this.t.toastNoJackOnJack);
       } else {
         this.notify(this.t.toastInvalidCard);
@@ -1346,11 +1545,19 @@ class MauMauGame {
       this.pendingDrawCount += 2;
       return { steps: 1, entryMeta: { penalty: this.pendingDrawCount } };
     }
-    if (card.rank === 8) {
-      const skipped = this.players[(this.currentPlayerIdx + 1) % this.players.length];
+    if (card.rank === this.getSkipRank()) {
+      const skipped = this.players[this.getNextPlayerIdx(1)];
       this.showBubble(skipped.id, this.t.toastSkipped(skipped.name));
       this.notify(this.t.toastSkipped(skipped.name));
       return { steps: 2, entryMeta: { skippedName: skipped.name } };
+    }
+    if (this.rules.nineReverses && card.rank === 9) {
+      this.playDirection = -this.playDirection;
+      if (!player.isHuman) this.showBubble(player.id, '⇄');
+      this.notify(this.t.toastReversed);
+      // In a 2-player game, reversing acts like skipping the opponent so the 9 has an effect
+      const steps = this.players.length === 2 ? 2 : 1;
+      return { steps, entryMeta: { reversed: true } };
     }
     return { steps: 1, entryMeta: {} };
   }
@@ -1362,11 +1569,15 @@ class MauMauGame {
   }
 
   chooseBestAICard(player, playable) {
+    const skipRank = this.getSkipRank();
     const scored = playable.map((card) => {
       let score = this.getCardPenaltyPoints(card);
       if (card.rank === 11) score -= 25;
       if (card.rank === 7 && this.pendingDrawCount === 0) score -= 4;
-      if (card.rank === 8) score += 4;
+      if (card.rank === skipRank) score += 4;
+      if (player.hand.length === 2 && ((this.rules.noFinishOnAce && card.rank === 1) || (this.rules.noFinishOnJack && card.rank === 11))) {
+        score += 35;
+      }
       return { card, score };
     });
     scored.sort((a, b) => b.score - a.score);
@@ -1386,7 +1597,7 @@ class MauMauGame {
     this.aiTimer = null;
     if (!this.active || this.roundOver || this.turnTransitioning || this.currentPlayerIdx === 0) return;
     const player = this.players[this.currentPlayerIdx];
-    const playable = player.hand.filter((c) => this.canPlayCard(c));
+    const playable = player.hand.filter((c) => this.canPlayCard(c, player));
 
     if (playable.length === 0) {
       if (this.pendingDrawCount > 0) {
@@ -1732,6 +1943,9 @@ class MauMauGame {
       } else if (cur && !this.roundOver) {
         msg = this.t.oppTurn(cur.name);
       }
+      if (this.rules.nineReverses && !this.roundOver && msg) {
+        msg = `${this.playDirection === 1 ? '↻ ' : '↺ '}${msg}`;
+      }
       this.dom.turnBanner.textContent = msg;
       this.dom.turnBanner.classList.toggle('is-your-turn', isHumanTurn);
     }
@@ -1762,6 +1976,7 @@ class MauMauGame {
         if (entry.wishedSuit) extras.push(`→${suitSymbols[entry.wishedSuit] || ''}`);
         if (entry.penalty) extras.push(`+${entry.penalty}`);
         if (entry.skippedName) extras.push('⛔');
+        if (entry.reversed) extras.push('⇄');
         if (entry.calledMau) extras.push('Mau!');
         if (entry.forgotMau) extras.push('+2!');
         const extraTxt = extras.length ? ` <em class="mm-hist-extra">${escapeHtml(extras.join(' '))}</em>` : '';
@@ -1789,7 +2004,7 @@ class MauMauGame {
     }
 
     if (this.dom.btnMau) {
-      const canCallMau = isHumanTurn && human.hand.length === 2 && human.hand.some((c) => this.canPlayCard(c));
+      const canCallMau = isHumanTurn && human.hand.length === 2 && human.hand.some((c) => this.canPlayCard(c, human));
       this.dom.btnMau.classList.toggle('hidden', !canCallMau);
       this.dom.btnMau.classList.toggle('is-armed', this.humanSaidMau);
       this.dom.btnMau.textContent = this.humanSaidMau ? `✓ ${this.t.btnMau}` : this.t.btnMau;
@@ -1818,7 +2033,7 @@ class MauMauGame {
     const startLeft = Math.max(0, Math.round((containerW - totalSpan) / 2));
 
     human.hand.forEach((card, idx) => {
-      const playable = isHumanTurn && this.canPlayCard(card);
+      const playable = isHumanTurn && this.canPlayCard(card, human);
       const stateClass = isHumanTurn ? (playable ? 'is-playable' : 'is-unplayable') : '';
       const el = this.createCardElement(card, `mm-hand-card ${stateClass}`.trim());
       el.style.width = `${cardW}px`;

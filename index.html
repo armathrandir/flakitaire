@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <link rel="preload" as="image" href="cards/back.webp" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="cards/clubs_11.webp" type="image/webp">
   <link rel="preload" as="image" href="cards/clubs_12.webp" type="image/webp">
@@ -424,6 +424,52 @@
         </div>
       </div>
 
+      <!-- Mau Mau Rules Section -->
+      <div class="settings-section maumau-only">
+        <div id="section-mm-rules-title" class="settings-section-title">Mau Mau Regeln</div>
+        <div class="mm-rules-settings">
+          <div class="setting-item">
+            <label class="setting-item-label" for="select-mm-skip-card" id="label-mm-skip-card">Aussetzen-Karte:</label>
+            <select id="select-mm-skip-card" class="select-input modal-select">
+              <option value="ace" id="opt-mm-skip-ace" selected>Ass (A)</option>
+              <option value="8" id="opt-mm-skip-8">8</option>
+            </select>
+          </div>
+
+          <div class="mm-rule-toggle-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-mm-no-jack-on-jack" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <label for="toggle-mm-no-jack-on-jack" id="label-mm-no-jack-on-jack" class="mm-rule-toggle-label">Bube darf nicht auf Bube gelegt werden</label>
+          </div>
+
+          <div class="mm-rule-toggle-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-mm-no-finish-ace">
+              <span class="toggle-slider"></span>
+            </label>
+            <label for="toggle-mm-no-finish-ace" id="label-mm-no-finish-ace" class="mm-rule-toggle-label">Letzte Karte darf kein Ass sein</label>
+          </div>
+
+          <div class="mm-rule-toggle-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-mm-no-finish-jack">
+              <span class="toggle-slider"></span>
+            </label>
+            <label for="toggle-mm-no-finish-jack" id="label-mm-no-finish-jack" class="mm-rule-toggle-label">Letzte Karte darf kein Bube sein</label>
+          </div>
+
+          <div class="mm-rule-toggle-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-mm-nine-reverses">
+              <span class="toggle-slider"></span>
+            </label>
+            <label for="toggle-mm-nine-reverses" id="label-mm-nine-reverses" class="mm-rule-toggle-label">Richtungswechsel bei 9</label>
+          </div>
+        </div>
+      </div>
+
       <!-- Section 2: Audio & Volume Settings -->
       <div class="settings-section">
         <div id="section-audio-title" class="settings-section-title">Sound & Lautstärke</div>
@@ -600,7 +646,7 @@
   <canvas id="fireworks-canvas"></canvas>
 
   <script src="script.js?v=9"></script>
-  <script src="maumau.js?v=7"></script>
+  <script src="maumau.js?v=8"></script>
   <script src="hearts.js?v=1"></script>
 </body>
 </html>
