@@ -1859,8 +1859,8 @@ body:not([data-game="hearts"]) .hearts-only {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(8px, 1.8vh, 18px);
-  padding: 6px 6px 8px;
+  gap: clamp(6px, 1.4vh, 14px);
+  padding: 4px 6px 6px;
 }
 
 .mm-opp-zone {
@@ -1868,6 +1868,7 @@ body:not([data-game="hearts"]) .hearts-only {
   align-items: center;
   justify-content: center;
   min-height: 0;
+  min-width: 0;
 }
 
 .mm-opp-zone.is-empty {
@@ -1880,8 +1881,8 @@ body:not([data-game="hearts"]) .hearts-only {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px 10px;
+  gap: 5px;
+  padding: 6px 10px 8px;
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1919,16 +1920,17 @@ body:not([data-game="hearts"]) .hearts-only {
 
 .mm-opp-card-fan {
   position: relative;
-  width: 160px;
-  height: 76px;
+  overflow: visible;
+  flex-shrink: 0;
 }
 
 .mm-opp-mini-card {
   position: absolute;
   top: 0;
-  width: 54px !important;
-  height: 75px !important;
-  transform: translateX(-50%);
+  left: 0;
+  width: var(--mm-card-w, 90px) !important;
+  height: var(--mm-card-h, 126px) !important;
+  transform-origin: center center;
   cursor: default;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
@@ -1953,10 +1955,11 @@ body:not([data-game="hearts"]) .hearts-only {
 
 .mm-middle-row {
   display: grid;
-  grid-template-columns: minmax(140px, 1fr) minmax(240px, auto) minmax(140px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: clamp(8px, 2vw, 24px);
+  gap: clamp(8px, 1.8vw, 24px);
   width: 100%;
+  min-width: 0;
 }
 
 .mm-center-arena {
@@ -1964,6 +1967,7 @@ body:not([data-game="hearts"]) .hearts-only {
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .mm-piles-row {
@@ -1981,16 +1985,17 @@ body:not([data-game="hearts"]) .hearts-only {
 }
 
 .mm-pile-slot {
-  width: clamp(86px, 10.5vw, 124px);
-  aspect-ratio: 5 / 7;
+  width: var(--mm-card-w, 90px);
+  height: var(--mm-card-h, 126px);
   padding: 0;
   border-radius: var(--card-radius);
   position: relative;
+  flex-shrink: 0;
 }
 
 .mm-draw-pile {
   cursor: pointer;
-  border: 2px solid transparent;
+  border: none;
   background: transparent;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
@@ -2118,7 +2123,7 @@ body:not([data-game="hearts"]) .hearts-only {
 .mm-hand-fan {
   position: relative;
   width: 100%;
-  height: clamp(106px, 21vh, 172px);
+  height: calc(var(--mm-card-h, 126px) + 14px);
   overflow: visible;
 }
 
@@ -2126,8 +2131,8 @@ body:not([data-game="hearts"]) .hearts-only {
   position: absolute;
   bottom: 0;
   top: auto !important;
-  height: auto;
-  aspect-ratio: 5 / 7;
+  width: var(--mm-card-w, 90px);
+  height: var(--mm-card-h, 126px);
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, outline 0.16s ease;
 }
 
@@ -2220,7 +2225,7 @@ body:not([data-game="hearts"]) .hearts-only {
   }
 
   .mm-opp-card {
-    padding: 4px 7px 6px;
+    padding: 4px 5px 5px;
     gap: 3px;
     border-radius: 9px;
   }
@@ -2237,27 +2242,13 @@ body:not([data-game="hearts"]) .hearts-only {
     padding: 0 4px;
   }
 
-  .mm-opp-card-fan {
-    width: 78px;
-    height: 46px;
-  }
-
-  .mm-opp-mini-card {
-    width: 32px !important;
-    height: 45px !important;
-  }
-
   .mm-middle-row {
-    grid-template-columns: minmax(82px, 1fr) auto minmax(82px, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: 4px;
   }
 
   .mm-piles-row {
-    gap: 20px;
-  }
-
-  .mm-pile-slot {
-    width: 66px;
+    gap: 14px;
   }
 
   .mm-turn-banner {
@@ -2271,7 +2262,7 @@ body:not([data-game="hearts"]) .hearts-only {
   }
 
   .mm-hand-fan {
-    height: 112px;
+    height: calc(var(--mm-card-h, 95px) + 6px);
   }
 
   .mm-hand-card.is-playable:hover {
@@ -2417,7 +2408,7 @@ body:not([data-game="hearts"]) .hearts-only {
 /* Fanned Discard Pile & Land Animation */
 .mm-discard-pile {
   overflow: visible;
-  border-color: transparent;
+  border: none;
   background: transparent;
 }
 

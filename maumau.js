@@ -519,6 +519,8 @@ class MauMauGame {
     this.roundOver = false;
     this.aiTimer = null;
     this.turnTimer = null;
+    this.resizeTimer = null;
+    this.cardDims = null;
     this.bubbleTimers = {};
     this.bubbles = {};
 
@@ -679,6 +681,14 @@ class MauMauGame {
     if (this.dom.btnPlayAgain) {
       this.dom.btnPlayAgain.addEventListener('click', () => this.startNewGame());
     }
+    window.addEventListener('resize', () => {
+      if (!this.active || this.players.length === 0) return;
+      if (this.resizeTimer) clearTimeout(this.resizeTimer);
+      this.resizeTimer = setTimeout(() => {
+        this.resizeTimer = null;
+        if (this.active && this.players.length > 0) this.render();
+      }, 80);
+    });
     const onRuleChange = (updater) => {
       updater();
       this.saveRules();
@@ -878,6 +888,10 @@ class MauMauGame {
       clearTimeout(this.suitModalTimer);
       this.suitModalTimer = null;
     }
+    if (this.resizeTimer) {
+      clearTimeout(this.resizeTimer);
+      this.resizeTimer = null;
+    }
     this.cancelActiveFlights();
     Object.values(this.bubbleTimers).forEach((id) => clearTimeout(id));
     this.bubbleTimers = {};
@@ -937,10 +951,9 @@ class MauMauGame {
     const toCy = toRect.top + toRect.height / 2;
     const dx = fromCx - toCx;
     const dy = fromCy - toCy;
-    const sx = Math.max(0.45, Math.min(1.15, flight.fromRect.width / toRect.width));
-    const startRot = flight.seat === 'left' ? -14 : flight.seat === 'right' ? 14 : flight.seat === 'top' ? 6 : -5;
+    const startRot = flight.seat === 'human' ? -4 : this.getSeatCardRotation(flight.seat);
 
-    flyEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}) rotate(${startRot}deg)`;
+    flyEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1) rotate(${startRot}deg)`;
     document.body.appendChild(flyEl);
 
     // Force synchronous reflow so the browser starts from the source stack position
@@ -1010,23 +1023,23 @@ class MauMauGame {
       delayTimer = null;
       if (cleaned) return;
 
-      flyEl = document.createElement('div');
-      flyEl.className = 'card face-down mm-flying-card mm-flying-draw-card';
-      flyEl.style.left = `${toRect.left}px`;
-      flyEl.style.top = `${toRect.top}px`;
-      flyEl.style.width = `${toRect.width}px`;
-      flyEl.style.height = `${toRect.height}px`;
-
+      const { cardW, cardH } = this.cardDims || this.getCardDimensions();
       const fromCx = fromRect.left + fromRect.width / 2;
       const fromCy = fromRect.top + fromRect.height / 2;
       const toCx = toRect.left + toRect.width / 2;
       const toCy = toRect.top + toRect.height / 2;
       const dx = fromCx - toCx;
       const dy = fromCy - toCy;
-      const sx = Math.max(0.45, Math.min(2.4, fromRect.width / toRect.width));
-      const startRot = seat === 'left' ? 12 : seat === 'right' ? -12 : seat === 'top' ? -6 : 5;
+      const endRot = seat === 'human' ? 0 : this.getSeatCardRotation(seat);
 
-      flyEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}) rotate(${startRot}deg)`;
+      flyEl = document.createElement('div');
+      flyEl.className = 'card face-down mm-flying-card mm-flying-draw-card';
+      flyEl.style.left = `${toCx - cardW / 2}px`;
+      flyEl.style.top = `${toCy - cardH / 2}px`;
+      flyEl.style.width = `${cardW}px`;
+      flyEl.style.height = `${cardH}px`;
+
+      flyEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1) rotate(0deg)`;
       document.body.appendChild(flyEl);
 
       // Force synchronous reflow so the card starts cleanly at the draw pile
@@ -1038,7 +1051,7 @@ class MauMauGame {
       safetyTimer = setTimeout(cleanup, 400);
 
       flyEl.classList.add('is-in-flight');
-      flyEl.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+      flyEl.style.transform = `translate3d(0, 0, 0) scale(1) rotate(${endRot}deg)`;
     };
 
     if (delayMs > 0) {
@@ -1782,8 +1795,49 @@ class MauMauGame {
     return el;
   }
 
+  getCardDimensions() {
+    const vw = window.innerWidth || 1024;
+    const vh = window.innerHeight || 800;
+    const isMobile = vw <= 600;
+    const feltH = this.dom.felt && this.dom.felt.clientHeight > 200
+      ? this.dom.felt.clientHeight
+      : Math.max(420, vh - (isMobile ? 165 : 130));
+
+    let cardW;
+    if (isMobile) {
+      // 4 cards across (left + draw + discard + right) plus gaps/padding, and ~3.2 card heights vertically
+      const maxByW = Math.floor((vw - 72) / 4);
+      const maxByH = Math.floor(((feltH - 180) / 3.15) * (5 / 7));
+      cardW = Math.max(52, Math.min(72, maxByW, maxByH));
+    } else {
+      const maxByW = Math.floor((vw - 320) / 5.2);
+      const maxByH = Math.floor(((feltH - 190) / 2.95) * (5 / 7));
+      cardW = Math.max(66, Math.min(104, maxByW, maxByH));
+    }
+    const cardH = Math.round(cardW * 7 / 5);
+    return { cardW, cardH, isMobile, vw, feltH };
+  }
+
+  applyCardDimensions() {
+    const dims = this.getCardDimensions();
+    this.cardDims = dims;
+    if (this.dom.felt) {
+      this.dom.felt.style.setProperty('--mm-card-w', `${dims.cardW}px`);
+      this.dom.felt.style.setProperty('--mm-card-h', `${dims.cardH}px`);
+    }
+    return dims;
+  }
+
+  getSeatCardRotation(seat, isMobile = (window.innerWidth <= 600)) {
+    if (seat === 'top') return 180;
+    if (seat === 'left') return isMobile ? 0 : 90;
+    if (seat === 'right') return isMobile ? 0 : -90;
+    return 0;
+  }
+
   render() {
     this.cancelActiveFlights();
+    this.applyCardDimensions();
     this.renderStats();
     this.renderOpponents();
     this.renderCenter();
@@ -1814,6 +1868,8 @@ class MauMauGame {
       }
     });
 
+    const { cardW, cardH, isMobile, vw, feltH } = this.cardDims || this.applyCardDimensions();
+
     const occupied = new Set();
     this.players.slice(1).forEach((p, idx) => {
       const playerGlobalIdx = idx + 1;
@@ -1825,10 +1881,11 @@ class MauMauGame {
       const cardCount = p.hand.length;
       const maxVisible = Math.min(cardCount, 8);
       const isSide = p.seat === 'left' || p.seat === 'right';
-      const step = isSide ? 11 : 14;
+      const rot = this.getSeatCardRotation(p.seat, isMobile);
+      const isRotatedSide = isSide && !isMobile;
 
       const wrap = document.createElement('div');
-      wrap.className = `mm-opp-card${isActive ? ' is-active-turn' : ''}`;
+      wrap.className = `mm-opp-card mm-seat-${p.seat}${isActive ? ' is-active-turn' : ''}`;
 
       const badge = document.createElement('div');
       badge.className = 'mm-opp-badge';
@@ -1840,13 +1897,56 @@ class MauMauGame {
 
       const fan = document.createElement('div');
       fan.className = 'mm-opp-card-fan';
-      const totalWidth = maxVisible > 0 ? (maxVisible - 1) * step : 0;
-      for (let i = 0; i < maxVisible; i++) {
-        const back = document.createElement('div');
-        back.className = 'card face-down mm-opp-mini-card';
-        back.style.left = `calc(50% + ${i * step - totalWidth / 2}px)`;
-        back.style.zIndex = String(i + 1);
-        fan.appendChild(back);
+
+      if (!isSide) {
+        // Top opponent: horizontal fan, cards rotated 180° (top facing center)
+        const maxFanW = isMobile ? Math.min(vw - 36, 260) : Math.min(vw - 240, 400);
+        const baseStep = isMobile ? Math.max(10, Math.round(cardW * 0.22)) : Math.max(15, Math.round(cardW * 0.24));
+        const step = maxVisible <= 1 ? 0 : Math.max(8, Math.min(baseStep, Math.floor((maxFanW - cardW) / (maxVisible - 1))));
+        fan.style.width = `${maxVisible > 0 ? cardW + (maxVisible - 1) * step : cardW}px`;
+        fan.style.height = `${cardH}px`;
+        for (let i = 0; i < maxVisible; i++) {
+          const back = document.createElement('div');
+          back.className = 'card face-down mm-opp-mini-card';
+          back.style.left = `${i * step}px`;
+          back.style.top = '0px';
+          back.style.transform = `rotate(${rot}deg)`;
+          back.style.zIndex = String(i + 1);
+          fan.appendChild(back);
+        }
+      } else if (isRotatedSide) {
+        // Side opponent (desktop): vertical stack, cards rotated ±90° (top facing center)
+        const maxFanH = Math.max(cardW + 48, Math.min(cardH + 40, Math.round(feltH * 0.34)));
+        const baseVStep = Math.max(10, Math.round(cardW * 0.18));
+        const vStep = maxVisible <= 1 ? 0 : Math.max(8, Math.min(baseVStep, Math.floor((maxFanH - cardW) / (maxVisible - 1))));
+        fan.style.width = `${cardH}px`;
+        fan.style.height = `${maxVisible > 0 ? cardW + (maxVisible - 1) * vStep : cardW}px`;
+        const offsetX = (cardH - cardW) / 2;
+        const offsetY = (cardW - cardH) / 2;
+        for (let i = 0; i < maxVisible; i++) {
+          const back = document.createElement('div');
+          back.className = 'card face-down mm-opp-mini-card';
+          back.style.left = `${offsetX}px`;
+          back.style.top = `${i * vStep + offsetY}px`;
+          back.style.transform = `rotate(${rot}deg)`;
+          back.style.zIndex = String(i + 1);
+          fan.appendChild(back);
+        }
+      } else {
+        // Side opponent (mobile): vertical stack, unrotated (0°)
+        const maxFanH = Math.max(cardH + 38, Math.round(feltH * 0.26));
+        const baseVStep = Math.max(8, Math.round(cardH * 0.14));
+        const vStep = maxVisible <= 1 ? 0 : Math.max(6, Math.min(baseVStep, Math.floor((maxFanH - cardH) / (maxVisible - 1))));
+        fan.style.width = `${cardW}px`;
+        fan.style.height = `${maxVisible > 0 ? cardH + (maxVisible - 1) * vStep : cardH}px`;
+        for (let i = 0; i < maxVisible; i++) {
+          const back = document.createElement('div');
+          back.className = 'card face-down mm-opp-mini-card';
+          back.style.left = '0px';
+          back.style.top = `${i * vStep}px`;
+          back.style.zIndex = String(i + 1);
+          fan.appendChild(back);
+        }
       }
       wrap.appendChild(fan);
 
@@ -2020,10 +2120,7 @@ class MauMauGame {
     const isHumanTurn = !this.roundOver && !this.awaitingSuitChoice && !this.turnTransitioning && this.currentPlayerIdx === 0;
     const count = human.hand.length;
     const containerW = this.dom.hand.clientWidth || Math.min(window.innerWidth - 24, 960);
-    const isMobile = window.innerWidth <= 600;
-    const cardW = isMobile
-      ? Math.max(58, Math.min(76, Math.round(containerW * 0.19)))
-      : Math.max(82, Math.min(116, Math.round(containerW * 0.125)));
+    const { cardW, cardH, isMobile } = this.cardDims || this.applyCardDimensions();
 
     const maxStep = Math.round(cardW * 0.72);
     const minStep = isMobile ? 22 : 28;
@@ -2037,6 +2134,7 @@ class MauMauGame {
       const stateClass = isHumanTurn ? (playable ? 'is-playable' : 'is-unplayable') : '';
       const el = this.createCardElement(card, `mm-hand-card ${stateClass}`.trim());
       el.style.width = `${cardW}px`;
+      el.style.height = `${cardH}px`;
       el.style.left = `${startLeft + idx * step}px`;
       el.style.zIndex = String(idx + 1);
       el.addEventListener('click', () => this.handleHumanPlayCard(idx));
