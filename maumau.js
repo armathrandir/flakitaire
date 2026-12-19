@@ -24,8 +24,8 @@ const MAUMAU_DEFAULT_RULES = {
 
 const MAUMAU_POST_ACTION_DELAY_MS = 1000;
 const MAUMAU_AI_THINK_DELAY_MS = 1000;
-const MAX_HISTORY_ENTRIES = 6;
-const VISIBLE_HISTORY_ENTRIES = 4;
+const MAX_HISTORY_ENTRIES = 12;
+const VISIBLE_HISTORY_ENTRIES = 8;
 
 // Strictly alphabetical opponent roster (10 people mapped to existing cards/*.webp portraits)
 const MAUMAU_ROSTER = [
@@ -1514,7 +1514,7 @@ class MauMauGame {
       return;
     }
 
-    const { steps, entryMeta } = this.applyCardEffect(human, card);
+    const { steps, entryMeta, skippedPlayer } = this.applyCardEffect(human, card);
     this.addHistoryEntry({
       type: 'play',
       actorName: human.name,
@@ -1525,6 +1525,14 @@ class MauMauGame {
       forgotMau,
       ...entryMeta
     });
+    if (skippedPlayer) {
+      this.addHistoryEntry({
+        type: 'skip',
+        actorName: skippedPlayer.name,
+        roster: skippedPlayer.roster || null,
+        isHuman: Boolean(skippedPlayer.isHuman)
+      });
+    }
     this.completeActionAndAdvance(steps, null);
   }
 
@@ -1556,13 +1564,13 @@ class MauMauGame {
   applyCardEffect(player, card) {
     if (card.rank === 7) {
       this.pendingDrawCount += 2;
-      return { steps: 1, entryMeta: { penalty: this.pendingDrawCount } };
+      return { steps: 1, entryMeta: {}, skippedPlayer: null };
     }
     if (card.rank === this.getSkipRank()) {
       const skipped = this.players[this.getNextPlayerIdx(1)];
       this.showBubble(skipped.id, this.t.toastSkipped(skipped.name));
       this.notify(this.t.toastSkipped(skipped.name));
-      return { steps: 2, entryMeta: { skippedName: skipped.name } };
+      return { steps: 2, entryMeta: {}, skippedPlayer: skipped };
     }
     if (this.rules.nineReverses && card.rank === 9) {
       this.playDirection = -this.playDirection;
@@ -1570,9 +1578,9 @@ class MauMauGame {
       this.notify(this.t.toastReversed);
       // In a 2-player game, reversing acts like skipping the opponent so the 9 has an effect
       const steps = this.players.length === 2 ? 2 : 1;
-      return { steps, entryMeta: { reversed: true } };
+      return { steps, entryMeta: { reversed: true }, skippedPlayer: null };
     }
-    return { steps: 1, entryMeta: {} };
+    return { steps: 1, entryMeta: {}, skippedPlayer: null };
   }
 
   scheduleAITurn() {
@@ -1700,7 +1708,7 @@ class MauMauGame {
       return;
     }
 
-    const { steps, entryMeta } = this.applyCardEffect(player, card);
+    const { steps, entryMeta, skippedPlayer } = this.applyCardEffect(player, card);
     this.addHistoryEntry({
       type: 'play',
       actorName: player.name,
@@ -1711,6 +1719,14 @@ class MauMauGame {
       forgotMau,
       ...entryMeta
     });
+    if (skippedPlayer) {
+      this.addHistoryEntry({
+        type: 'skip',
+        actorName: skippedPlayer.name,
+        roster: skippedPlayer.roster || null,
+        isHuman: Boolean(skippedPlayer.isHuman)
+      });
+    }
     this.completeActionAndAdvance(steps, null);
   }
 
@@ -1805,13 +1821,13 @@ class MauMauGame {
 
     let cardW;
     if (isMobile) {
-      // 4 cards across (left + draw + discard + right) plus gaps/padding, leaving room for full-width history strip
+      // 4 cards across (left + draw + discard + right) plus gaps/padding, leaving room for 2-row history strip
       const maxByW = Math.floor((vw - 76) / 4);
-      const maxByH = Math.floor(((feltH - 215) / 3.1) * (5 / 7));
+      const maxByH = Math.floor(((feltH - 235) / 3.1) * (5 / 7));
       cardW = Math.max(52, Math.min(70, maxByW, maxByH));
     } else {
       const maxByW = Math.floor((vw - 320) / 5.2);
-      const maxByH = Math.floor(((feltH - 285) / 3.0) * (5 / 7));
+      const maxByH = Math.floor(((feltH - 310) / 3.0) * (5 / 7));
       cardW = Math.max(66, Math.min(104, maxByW, maxByH));
     }
     const cardH = Math.round(cardW * 7 / 5);
@@ -2069,7 +2085,7 @@ class MauMauGame {
     this.dom.historyStrip.classList.remove('is-empty');
 
     const suitSymbols = { clubs: '♣', spades: '♠', hearts: '♥', diamonds: '♦' };
-    this.dom.historyStrip.innerHTML = items.map((entry, idx) => {
+    const renderPill = (entry, idx) => {
       const avatarHtml = entry.roster
         ? `<img class="mm-avatar-xs" src="${this.getAvatarSrc(entry.roster)}" alt="${escapeHtml(entry.actorName)}">`
         : `<span class="mm-avatar-you">${escapeHtml(entry.actorName.charAt(0))}</span>`;
@@ -2081,8 +2097,6 @@ class MauMauGame {
         const sym = suitSymbols[entry.card.suit] || '';
         const extras = [];
         if (entry.wishedSuit) extras.push(`→${suitSymbols[entry.wishedSuit] || ''}`);
-        if (entry.penalty) extras.push(`+${entry.penalty}`);
-        if (entry.skippedName) extras.push('⛔');
         if (entry.reversed) extras.push('⇄');
         if (entry.calledMau) extras.push('Mau!');
         if (entry.forgotMau) extras.push('+2!');
@@ -2090,12 +2104,20 @@ class MauMauGame {
         actionHtml = `<span class="mm-hist-card ${colorClass}">${escapeHtml(entry.card.label)}${sym}</span>${extraTxt}`;
       } else if (entry.type === 'draw') {
         actionHtml = `<span class="mm-hist-card is-action">${escapeHtml(this.t.historyDrew(entry.count || 1))}</span>`;
+      } else if (entry.type === 'skip') {
+        actionHtml = `<span class="mm-hist-card is-skip" aria-label="Aussetzen">⛔</span>`;
       } else {
         actionHtml = `<span class="mm-hist-card is-action">${escapeHtml(this.t.historyPass)}</span>`;
       }
 
       return `<div class="mm-history-pill${idx === 0 ? ' is-latest' : ''}">${avatarHtml}<span class="mm-hist-name">${escapeHtml(entry.actorName)}</span>${actionHtml}</div>`;
-    }).join('');
+    };
+
+    const row1 = items.slice(0, 4).map((e, i) => renderPill(e, i)).join('');
+    const row2 = items.slice(4, 8).map((e, i) => renderPill(e, i + 4)).join('');
+    this.dom.historyStrip.innerHTML = row2
+      ? `<div class="mm-history-row">${row1}</div><div class="mm-history-row">${row2}</div>`
+      : `<div class="mm-history-row">${row1}</div>`;
   }
 
   renderControls() {

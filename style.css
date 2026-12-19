@@ -2282,6 +2282,28 @@ body:not([data-game="hearts"]) .hearts-only {
   .mm-hand-card.is-playable:hover {
     transform: translateY(-6px);
   }
+
+  .mm-history-row {
+    gap: 3px;
+  }
+
+  .mm-history-pill {
+    font-size: 0.62rem;
+    padding: 2px 5px 2px 2px;
+    gap: 2px;
+  }
+
+  .mm-history-pill .mm-avatar-xs,
+  .mm-history-pill .mm-avatar-you {
+    width: 15px;
+    height: 15px;
+    font-size: 0.56rem;
+  }
+
+  .mm-hist-card {
+    font-size: 0.62rem;
+    padding: 1px 3px;
+  }
 }
 
 /* ==========================================================================
@@ -2470,15 +2492,24 @@ body:not([data-game="hearts"]) .hearts-only {
 /* Visual Move History Strip */
 .mm-history-strip {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   min-height: 28px;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
   padding: 2px 4px;
+}
+
+.mm-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
 }
 
 .mm-history-strip.is-empty {
@@ -2531,6 +2562,12 @@ body:not([data-game="hearts"]) .hearts-only {
 .mm-hist-card.is-action {
   background: rgba(255, 202, 40, 0.22);
   color: #ffe082;
+}
+
+.mm-hist-card.is-skip {
+  background: rgba(244, 67, 54, 0.22);
+  color: #ffab91;
+  padding: 1px 4px;
 }
 
 .mm-hist-extra {
