@@ -2418,6 +2418,22 @@ body:not([data-game="hearts"]) .hearts-only {
   }
 }
 
+.mm-flying-card {
+  position: fixed;
+  margin: 0;
+  pointer-events: none;
+  z-index: 900;
+  cursor: default;
+  will-change: transform;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55), 0 0 14px rgba(255, 202, 40, 0.45);
+  transition: none;
+}
+
+.mm-flying-card.is-in-flight {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+  box-shadow: var(--card-shadow);
+}
+
 /* Visual Move History Strip */
 .mm-history-strip {
   display: flex;

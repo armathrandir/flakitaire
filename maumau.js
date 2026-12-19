@@ -430,11 +430,13 @@ class MauMauGame {
     this.currentPlayerIdx = 0;
     this.activeSuit = null;
     this.pendingDrawCount = 0;
-    this.hasDrawnThisTurn = false;
     this.humanSaidMau = false;
     this.awaitingSuitChoice = false;
     this.turnTransitioning = false;
     this.animateTopDiscard = false;
+    this.pendingPlayFlight = null;
+    this.activeFlightCleanup = null;
+    this.suitModalTimer = null;
     this.moveHistory = [];
     this.roundOver = false;
     this.aiTimer = null;
@@ -497,7 +499,6 @@ class MauMauGame {
       turnBanner: document.getElementById('mm-turn-banner'),
       historyStrip: document.getElementById('mm-history-strip'),
       btnDraw: document.getElementById('btn-mm-draw'),
-      btnPass: document.getElementById('btn-mm-pass'),
       btnMau: document.getElementById('btn-mm-mau'),
       hand: document.getElementById('mm-player-hand'),
       roundsVal: document.getElementById('mm-rounds-val'),
@@ -535,9 +536,6 @@ class MauMauGame {
     }
     if (this.dom.btnDraw) {
       this.dom.btnDraw.addEventListener('click', () => this.handleHumanDraw());
-    }
-    if (this.dom.btnPass) {
-      this.dom.btnPass.addEventListener('click', () => this.handleHumanPass());
     }
     if (this.dom.btnMau) {
       this.dom.btnMau.addEventListener('click', () => this.handleHumanMauCall());
@@ -697,8 +695,101 @@ class MauMauGame {
       clearTimeout(this.turnTimer);
       this.turnTimer = null;
     }
+    if (this.suitModalTimer) {
+      clearTimeout(this.suitModalTimer);
+      this.suitModalTimer = null;
+    }
+    this.cancelActiveFlight();
     Object.values(this.bubbleTimers).forEach((id) => clearTimeout(id));
     this.bubbleTimers = {};
+  }
+
+  cancelActiveFlight() {
+    if (typeof this.activeFlightCleanup === 'function') {
+      const fn = this.activeFlightCleanup;
+      this.activeFlightCleanup = null;
+      fn();
+    }
+  }
+
+  getPlaySourceRect(player, cardIndex = -1) {
+    if (player && player.isHuman) {
+      const el = (cardIndex >= 0 && this.dom.hand && this.dom.hand.children[cardIndex]) || this.dom.hand;
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 ? r : null;
+    }
+    const zones = {
+      top: this.dom.oppTop,
+      left: this.dom.oppLeft,
+      right: this.dom.oppRight
+    };
+    const zone = player ? zones[player.seat] : null;
+    if (!zone) return null;
+    const cards = zone.querySelectorAll('.mm-opp-mini-card');
+    const el = cards.length > 0
+      ? cards[Math.floor(cards.length / 2)]
+      : (zone.querySelector('.mm-opp-card-fan') || zone.querySelector('.mm-opp-card') || zone);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? r : null;
+  }
+
+  launchCardFlightAnimation(flight, topCardEl, fallbackLand = false) {
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const toRect = topCardEl.getBoundingClientRect();
+    if (prefersReducedMotion || toRect.width <= 0 || toRect.height <= 0) {
+      if (fallbackLand) topCardEl.classList.add('mm-just-played');
+      return;
+    }
+
+    topCardEl.style.visibility = 'hidden';
+
+    const flyEl = this.createCardElement(flight.card, 'mm-flying-card');
+    flyEl.style.left = `${toRect.left}px`;
+    flyEl.style.top = `${toRect.top}px`;
+    flyEl.style.width = `${toRect.width}px`;
+    flyEl.style.height = `${toRect.height}px`;
+
+    const fromCx = flight.fromRect.left + flight.fromRect.width / 2;
+    const fromCy = flight.fromRect.top + flight.fromRect.height / 2;
+    const toCx = toRect.left + toRect.width / 2;
+    const toCy = toRect.top + toRect.height / 2;
+    const dx = fromCx - toCx;
+    const dy = fromCy - toCy;
+    const sx = Math.max(0.45, Math.min(1.15, flight.fromRect.width / toRect.width));
+    const startRot = flight.seat === 'left' ? -14 : flight.seat === 'right' ? 14 : flight.seat === 'top' ? 6 : -5;
+
+    flyEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}) rotate(${startRot}deg)`;
+    document.body.appendChild(flyEl);
+
+    // Force synchronous reflow so the browser starts from the source stack position
+    void flyEl.offsetWidth;
+
+    let cleaned = false;
+    let safetyTimer = null;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (safetyTimer) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
+      if (flyEl.parentNode) flyEl.parentNode.removeChild(flyEl);
+      topCardEl.style.visibility = '';
+      if (this.activeFlightCleanup === cleanup) {
+        this.activeFlightCleanup = null;
+      }
+    };
+
+    this.activeFlightCleanup = cleanup;
+    flyEl.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'transform') cleanup();
+    });
+    safetyTimer = setTimeout(cleanup, 400);
+
+    flyEl.classList.add('is-in-flight');
+    flyEl.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
   }
 
   setLanguage(lang) {
@@ -770,7 +861,6 @@ class MauMauGame {
 
     if (this.dom.drawLabel) this.dom.drawLabel.textContent = t.drawPile;
     if (this.dom.discardLabel) this.dom.discardLabel.textContent = t.discardPile;
-    if (this.dom.btnPass) this.dom.btnPass.textContent = t.btnPass;
     if (this.dom.btnMau) this.dom.btnMau.textContent = t.btnMau;
     if (this.dom.btnPlayAgain) this.dom.btnPlayAgain.textContent = t.btnPlayAgain;
 
@@ -838,10 +928,10 @@ class MauMauGame {
     this.bubbles = {};
     this.moveHistory = [];
     this.animateTopDiscard = false;
+    this.pendingPlayFlight = null;
     this.roundOver = false;
     this.awaitingSuitChoice = false;
     this.turnTransitioning = false;
-    this.hasDrawnThisTurn = false;
     this.humanSaidMau = false;
     this.pendingDrawCount = 0;
     this.currentPlayerIdx = 0;
@@ -969,7 +1059,6 @@ class MauMauGame {
   }
 
   advanceTurn(steps = 1) {
-    this.hasDrawnThisTurn = false;
     this.humanSaidMau = false;
     this.currentPlayerIdx = (this.currentPlayerIdx + steps) % this.players.length;
     this.render();
@@ -1002,32 +1091,10 @@ class MauMauGame {
       return;
     }
 
-    if (this.hasDrawnThisTurn) return;
-
     const drawn = this.drawMultipleCards(human, 1);
-    if (drawn.length === 0) {
-      this.completeActionAndAdvance(1, null);
-      return;
+    if (drawn.length > 0) {
+      this.addHistoryEntry({ type: 'draw', actorName: human.name, roster: null, isHuman: true, count: 1 });
     }
-
-    this.addHistoryEntry({ type: 'draw', actorName: human.name, roster: null, isHuman: true, count: 1 });
-    const drawnCard = drawn[0];
-    this.hasDrawnThisTurn = true;
-    if (this.canPlayCard(drawnCard)) {
-      this.render();
-    } else {
-      this.completeActionAndAdvance(1, null);
-    }
-  }
-
-  handleHumanPass() {
-    if (this.roundOver || this.awaitingSuitChoice || this.turnTransitioning || this.currentPlayerIdx !== 0 || !this.hasDrawnThisTurn) return;
-    if (this.aiTimer) {
-      clearTimeout(this.aiTimer);
-      this.aiTimer = null;
-    }
-    const human = this.players[0];
-    this.addHistoryEntry({ type: 'pass', actorName: human.name, roster: null, isHuman: true });
     this.completeActionAndAdvance(1, null);
   }
 
@@ -1053,6 +1120,9 @@ class MauMauGame {
       clearTimeout(this.aiTimer);
       this.aiTimer = null;
     }
+
+    const fromRect = this.getPlaySourceRect(human, cardIndex);
+    this.pendingPlayFlight = fromRect ? { card, fromRect, seat: 'human' } : null;
 
     const prevLen = human.hand.length;
     const forgotMau = prevLen === 2 && !this.humanSaidMau;
@@ -1087,7 +1157,13 @@ class MauMauGame {
       this.awaitingSuitChoice = true;
       this.pendingJackMeta = { player: human, card, calledMau, forgotMau };
       this.render();
-      if (this.dom.suitModal) this.dom.suitModal.classList.remove('hidden');
+      if (this.suitModalTimer) clearTimeout(this.suitModalTimer);
+      this.suitModalTimer = setTimeout(() => {
+        this.suitModalTimer = null;
+        if (this.active && this.awaitingSuitChoice && this.dom.suitModal) {
+          this.dom.suitModal.classList.remove('hidden');
+        }
+      }, 260);
       return;
     }
 
@@ -1190,18 +1266,8 @@ class MauMauGame {
       }
 
       const drawn = this.drawMultipleCards(player, 1);
-      this.addHistoryEntry({ type: 'draw', actorName: player.name, roster: player.roster, isHuman: false, count: 1 });
-      if (drawn.length > 0 && this.canPlayCard(drawn[0])) {
-        this.turnTransitioning = true;
-        this.render();
-        this.aiTimer = setTimeout(() => {
-          this.aiTimer = null;
-          this.turnTransitioning = false;
-          if (this.active && !this.roundOver && this.currentPlayerIdx === this.players.indexOf(player)) {
-            this.playAICard(player, drawn[0]);
-          }
-        }, MAUMAU_POST_ACTION_DELAY_MS);
-        return;
+      if (drawn.length > 0) {
+        this.addHistoryEntry({ type: 'draw', actorName: player.name, roster: player.roster, isHuman: false, count: 1 });
       }
       this.completeActionAndAdvance(1, null);
       return;
@@ -1217,6 +1283,9 @@ class MauMauGame {
       this.advanceTurn(1);
       return;
     }
+
+    const fromRect = this.getPlaySourceRect(player);
+    this.pendingPlayFlight = fromRect ? { card, fromRect, seat: player.seat } : null;
 
     const prevLen = player.hand.length;
     player.hand.splice(idx, 1);
@@ -1456,7 +1525,7 @@ class MauMauGame {
     }
     if (this.dom.drawPile) {
       const canHumanDraw = !this.roundOver && !this.awaitingSuitChoice && !this.turnTransitioning &&
-        this.currentPlayerIdx === 0 && (this.pendingDrawCount > 0 || !this.hasDrawnThisTurn);
+        this.currentPlayerIdx === 0;
       this.dom.drawPile.classList.toggle('is-active-draw', canHumanDraw);
       this.dom.drawPile.classList.toggle('is-penalty', canHumanDraw && this.pendingDrawCount > 0);
       this.dom.drawPile.disabled = !canHumanDraw;
@@ -1464,6 +1533,9 @@ class MauMauGame {
 
     // Fanned discard pile showing up to last 4 cards for instant visual history
     if (this.dom.discardPile) {
+      this.cancelActiveFlight();
+      const flight = this.pendingPlayFlight;
+      this.pendingPlayFlight = null;
       const shouldAnimateTop = this.animateTopDiscard;
       this.animateTopDiscard = false;
       this.dom.discardPile.innerHTML = '';
@@ -1473,10 +1545,11 @@ class MauMauGame {
         { rot: 8,   x: -9,  y: -2 },
         { rot: -5,  x: -4,  y: 1 }
       ];
+      let topCardEl = null;
       recent.forEach((card, idx) => {
         const isTop = idx === recent.length - 1;
         const extra = isTop
-          ? `mm-pile-card${shouldAnimateTop ? ' mm-just-played' : ''}`
+          ? `mm-pile-card${shouldAnimateTop && !flight ? ' mm-just-played' : ''}`
           : 'mm-pile-card mm-discard-prev-card';
         const cardEl = this.createCardElement(card, extra);
         cardEl.style.zIndex = String(idx + 1);
@@ -1484,9 +1557,14 @@ class MauMauGame {
           const offsetIdx = Math.max(0, fanPresets.length - (recent.length - 1 - idx));
           const p = fanPresets[offsetIdx] || { rot: -4, x: -6, y: 0 };
           cardEl.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rot}deg)`;
+        } else {
+          topCardEl = cardEl;
         }
         this.dom.discardPile.appendChild(cardEl);
       });
+      if (flight && flight.fromRect && topCardEl) {
+        this.launchCardFlightAnimation(flight, topCardEl, shouldAnimateTop);
+      }
     }
 
     if (this.dom.activeSuitBadge) {
@@ -1512,8 +1590,6 @@ class MauMauGame {
         isHumanTurn = true;
         if (this.pendingDrawCount > 0) {
           msg = this.t.yourTurnPenalty(this.pendingDrawCount);
-        } else if (this.hasDrawnThisTurn) {
-          msg = this.t.yourTurnDraw;
         } else {
           msg = this.t.yourTurn;
         }
@@ -1570,15 +1646,10 @@ class MauMauGame {
     const isHumanTurn = !this.roundOver && !this.awaitingSuitChoice && !this.turnTransitioning && this.currentPlayerIdx === 0;
 
     if (this.dom.btnDraw) {
-      const showDraw = isHumanTurn && (this.pendingDrawCount > 0 || !this.hasDrawnThisTurn);
+      const showDraw = isHumanTurn;
       this.dom.btnDraw.disabled = !showDraw;
       this.dom.btnDraw.textContent = this.pendingDrawCount > 0 ? this.t.btnDrawPenalty(this.pendingDrawCount) : this.t.btnDraw;
       this.dom.btnDraw.classList.toggle('btn-danger', isHumanTurn && this.pendingDrawCount > 0);
-    }
-
-    if (this.dom.btnPass) {
-      const showPass = isHumanTurn && this.hasDrawnThisTurn && this.pendingDrawCount === 0;
-      this.dom.btnPass.classList.toggle('hidden', !showPass);
     }
 
     if (this.dom.btnMau) {
