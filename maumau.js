@@ -13,8 +13,8 @@ const MAUMAU_STORAGE_KEYS = {
   WINS: 'flakitaire_mm_wins'
 };
 
-const CARD_PLAY_DELAY_MS = 1000;
-const AI_THINK_DELAY_MS = 350;
+const MAUMAU_ACTION_DELAY_MS = 2000;
+const AI_RESUME_DELAY_MS = 400;
 const MAX_HISTORY_ENTRIES = 6;
 const VISIBLE_HISTORY_ENTRIES = 4;
 
@@ -434,7 +434,7 @@ class MauMauGame {
     this.humanSaidMau = false;
     this.awaitingSuitChoice = false;
     this.turnTransitioning = false;
-    this.lastPlayedCardId = null;
+    this.animateTopDiscard = false;
     this.moveHistory = [];
     this.roundOver = false;
     this.aiTimer = null;
@@ -837,7 +837,7 @@ class MauMauGame {
     this.clearTimers();
     this.bubbles = {};
     this.moveHistory = [];
-    this.lastPlayedCardId = null;
+    this.animateTopDiscard = false;
     this.roundOver = false;
     this.awaitingSuitChoice = false;
     this.turnTransitioning = false;
@@ -936,7 +936,7 @@ class MauMauGame {
     return drawn;
   }
 
-  showBubble(playerId, text, duration = 2200) {
+  showBubble(playerId, text, duration = 2600) {
     this.bubbles[playerId] = text;
     clearTimeout(this.bubbleTimers[playerId]);
     this.bubbleTimers[playerId] = setTimeout(() => {
@@ -947,13 +947,12 @@ class MauMauGame {
 
   notify(text) {
     if (this.host && typeof this.host.showToast === 'function') {
-      this.host.showToast(text, 2400);
+      this.host.showToast(text, 2600);
     }
   }
 
-  completePlayAndAdvance(player, card, steps = 1, pendingWin = false) {
+  completeActionAndAdvance(steps = 1, pendingWinPlayer = null) {
     this.turnTransitioning = true;
-    this.lastPlayedCardId = card.id;
     this.render();
 
     if (this.turnTimer) clearTimeout(this.turnTimer);
@@ -961,21 +960,25 @@ class MauMauGame {
       this.turnTimer = null;
       this.turnTransitioning = false;
       if (!this.active || this.roundOver) return;
-      if (pendingWin) {
-        this.finishRound(player);
+      if (pendingWinPlayer) {
+        this.finishRound(pendingWinPlayer);
       } else {
-        this.advanceTurn(steps);
+        this.advanceTurn(steps, true);
       }
-    }, CARD_PLAY_DELAY_MS);
+    }, MAUMAU_ACTION_DELAY_MS);
   }
 
-  advanceTurn(steps = 1) {
+  advanceTurn(steps = 1, immediateAI = false) {
     this.hasDrawnThisTurn = false;
     this.humanSaidMau = false;
     this.currentPlayerIdx = (this.currentPlayerIdx + steps) % this.players.length;
     this.render();
     if (!this.roundOver && this.currentPlayerIdx !== 0) {
-      this.scheduleAITurn();
+      if (immediateAI) {
+        this.executeAITurn();
+      } else {
+        this.scheduleAITurn();
+      }
     }
   }
 
@@ -999,7 +1002,7 @@ class MauMauGame {
       this.drawMultipleCards(human, count);
       this.addHistoryEntry({ type: 'draw', actorName: human.name, roster: null, isHuman: true, count });
       this.notify(this.t.toastPlusDraw(human.name, count));
-      this.advanceTurn(1);
+      this.completeActionAndAdvance(1, null);
       return;
     }
 
@@ -1007,7 +1010,7 @@ class MauMauGame {
 
     const drawn = this.drawMultipleCards(human, 1);
     if (drawn.length === 0) {
-      this.advanceTurn(1);
+      this.completeActionAndAdvance(1, null);
       return;
     }
 
@@ -1017,12 +1020,7 @@ class MauMauGame {
     if (this.canPlayCard(drawnCard)) {
       this.render();
     } else {
-      this.render();
-      this.aiTimer = setTimeout(() => {
-        if (this.active && !this.roundOver && !this.turnTransitioning && this.currentPlayerIdx === 0 && this.hasDrawnThisTurn) {
-          this.advanceTurn(1);
-        }
-      }, 650);
+      this.completeActionAndAdvance(1, null);
     }
   }
 
@@ -1034,7 +1032,7 @@ class MauMauGame {
     }
     const human = this.players[0];
     this.addHistoryEntry({ type: 'pass', actorName: human.name, roster: null, isHuman: true });
-    this.advanceTurn(1);
+    this.completeActionAndAdvance(1, null);
   }
 
   handleHumanPlayCard(cardIndex) {
@@ -1066,7 +1064,7 @@ class MauMauGame {
     human.hand.splice(cardIndex, 1);
     this.discard.push(card);
     this.activeSuit = card.suit;
-    this.lastPlayedCardId = card.id;
+    this.animateTopDiscard = true;
 
     if (this.host && this.host.sound) this.host.sound.playPlace();
 
@@ -1075,7 +1073,7 @@ class MauMauGame {
       this.notify(this.t.toastForgotMau(human.name));
     }
 
-    // Win check (show final card for 1 second before opening round-over modal)
+    // Win check (show final card for 2 seconds before opening round-over modal)
     if (human.hand.length === 0) {
       this.addHistoryEntry({
         type: 'play',
@@ -1085,7 +1083,7 @@ class MauMauGame {
         card: { suit: card.suit, color: card.color, label: card.label, rank: card.rank },
         calledMau
       });
-      this.completePlayAndAdvance(human, card, 1, true);
+      this.completeActionAndAdvance(1, human);
       return;
     }
 
@@ -1108,7 +1106,7 @@ class MauMauGame {
       forgotMau,
       ...entryMeta
     });
-    this.completePlayAndAdvance(human, card, steps, false);
+    this.completeActionAndAdvance(steps, null);
   }
 
   handleHumanSuitChoice(suit) {
@@ -1133,7 +1131,7 @@ class MauMauGame {
     });
 
     this.notify(this.t.toastWishSuit(meta.player.name, this.t.suitNames[suit]));
-    this.completePlayAndAdvance(meta.player, meta.card, 1, false);
+    this.completeActionAndAdvance(1, null);
   }
 
   applyCardEffect(player, card) {
@@ -1153,7 +1151,7 @@ class MauMauGame {
   scheduleAITurn() {
     if (this.aiTimer) clearTimeout(this.aiTimer);
     if (!this.active || this.roundOver || this.turnTransitioning || this.currentPlayerIdx === 0) return;
-    this.aiTimer = setTimeout(() => this.executeAITurn(), AI_THINK_DELAY_MS);
+    this.aiTimer = setTimeout(() => this.executeAITurn(), AI_RESUME_DELAY_MS);
   }
 
   chooseBestAICard(player, playable) {
@@ -1191,22 +1189,25 @@ class MauMauGame {
         this.addHistoryEntry({ type: 'draw', actorName: player.name, roster: player.roster, isHuman: false, count });
         this.showBubble(player.id, `+${count}`);
         this.notify(this.t.toastPlusDraw(player.name, count));
-        this.advanceTurn(1);
+        this.completeActionAndAdvance(1, null);
         return;
       }
 
       const drawn = this.drawMultipleCards(player, 1);
       this.addHistoryEntry({ type: 'draw', actorName: player.name, roster: player.roster, isHuman: false, count: 1 });
       if (drawn.length > 0 && this.canPlayCard(drawn[0])) {
+        this.turnTransitioning = true;
         this.render();
         this.aiTimer = setTimeout(() => {
+          this.aiTimer = null;
+          this.turnTransitioning = false;
           if (this.active && !this.roundOver && this.currentPlayerIdx === this.players.indexOf(player)) {
             this.playAICard(player, drawn[0]);
           }
-        }, 420);
+        }, MAUMAU_ACTION_DELAY_MS);
         return;
       }
-      this.advanceTurn(1);
+      this.completeActionAndAdvance(1, null);
       return;
     }
 
@@ -1225,7 +1226,7 @@ class MauMauGame {
     player.hand.splice(idx, 1);
     this.discard.push(card);
     this.activeSuit = card.suit;
-    this.lastPlayedCardId = card.id;
+    this.animateTopDiscard = true;
     if (this.host && this.host.sound) this.host.sound.playPlace();
 
     let calledMau = false;
@@ -1252,7 +1253,7 @@ class MauMauGame {
         card: { suit: card.suit, color: card.color, label: card.label, rank: card.rank },
         calledMau
       });
-      this.completePlayAndAdvance(player, card, 1, true);
+      this.completeActionAndAdvance(1, player);
       return;
     }
 
@@ -1271,7 +1272,7 @@ class MauMauGame {
         calledMau,
         forgotMau
       });
-      this.completePlayAndAdvance(player, card, 1, false);
+      this.completeActionAndAdvance(1, null);
       return;
     }
 
@@ -1286,7 +1287,7 @@ class MauMauGame {
       forgotMau,
       ...entryMeta
     });
-    this.completePlayAndAdvance(player, card, steps, false);
+    this.completeActionAndAdvance(steps, null);
   }
 
   getCardPenaltyPoints(card) {
@@ -1467,6 +1468,8 @@ class MauMauGame {
 
     // Fanned discard pile showing up to last 4 cards for instant visual history
     if (this.dom.discardPile) {
+      const shouldAnimateTop = this.animateTopDiscard;
+      this.animateTopDiscard = false;
       this.dom.discardPile.innerHTML = '';
       const recent = this.discard.slice(-4);
       const fanPresets = [
@@ -1477,7 +1480,7 @@ class MauMauGame {
       recent.forEach((card, idx) => {
         const isTop = idx === recent.length - 1;
         const extra = isTop
-          ? `mm-pile-card${this.lastPlayedCardId === card.id ? ' mm-just-played' : ''}`
+          ? `mm-pile-card${shouldAnimateTop ? ' mm-just-played' : ''}`
           : 'mm-pile-card mm-discard-prev-card';
         const cardEl = this.createCardElement(card, extra);
         cardEl.style.zIndex = String(idx + 1);
