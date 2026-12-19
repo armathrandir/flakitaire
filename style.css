@@ -2418,6 +2418,8 @@ body:not([data-game="hearts"]) .hearts-only {
   }
 }
 
+.card.face-down.mm-flying-card,
+.card.mm-flying-card,
 .mm-flying-card {
   position: fixed;
   margin: 0;
@@ -2429,6 +2431,8 @@ body:not([data-game="hearts"]) .hearts-only {
   transition: none;
 }
 
+.card.face-down.mm-flying-card.is-in-flight,
+.card.mm-flying-card.is-in-flight,
 .mm-flying-card.is-in-flight {
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
   box-shadow: var(--card-shadow);

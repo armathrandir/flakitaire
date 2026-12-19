@@ -435,7 +435,8 @@ class MauMauGame {
     this.turnTransitioning = false;
     this.animateTopDiscard = false;
     this.pendingPlayFlight = null;
-    this.activeFlightCleanup = null;
+    this.pendingDrawFlight = null;
+    this.activeFlightCleanups = new Set();
     this.suitModalTimer = null;
     this.moveHistory = [];
     this.roundOver = false;
@@ -699,17 +700,18 @@ class MauMauGame {
       clearTimeout(this.suitModalTimer);
       this.suitModalTimer = null;
     }
-    this.cancelActiveFlight();
+    this.cancelActiveFlights();
     Object.values(this.bubbleTimers).forEach((id) => clearTimeout(id));
     this.bubbleTimers = {};
   }
 
-  cancelActiveFlight() {
-    if (typeof this.activeFlightCleanup === 'function') {
-      const fn = this.activeFlightCleanup;
-      this.activeFlightCleanup = null;
-      fn();
-    }
+  cancelActiveFlights() {
+    if (!this.activeFlightCleanups || this.activeFlightCleanups.size === 0) return;
+    const cleanups = Array.from(this.activeFlightCleanups);
+    this.activeFlightCleanups.clear();
+    cleanups.forEach((fn) => {
+      try { fn(); } catch (_) {}
+    });
   }
 
   getPlaySourceRect(player, cardIndex = -1) {
@@ -777,12 +779,12 @@ class MauMauGame {
       }
       if (flyEl.parentNode) flyEl.parentNode.removeChild(flyEl);
       topCardEl.style.visibility = '';
-      if (this.activeFlightCleanup === cleanup) {
-        this.activeFlightCleanup = null;
+      if (this.activeFlightCleanups) {
+        this.activeFlightCleanups.delete(cleanup);
       }
     };
 
-    this.activeFlightCleanup = cleanup;
+    if (this.activeFlightCleanups) this.activeFlightCleanups.add(cleanup);
     flyEl.addEventListener('transitionend', (e) => {
       if (e.propertyName === 'transform') cleanup();
     });
@@ -790,6 +792,128 @@ class MauMauGame {
 
     flyEl.classList.add('is-in-flight');
     flyEl.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+  }
+
+  getDrawSourceRect() {
+    if (!this.dom.drawPile) return null;
+    const r = this.dom.drawPile.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? r : null;
+  }
+
+  launchSingleDrawFlight(fromRect, toRect, targetEl, seat, delayMs = 0) {
+    if (targetEl) targetEl.style.visibility = 'hidden';
+
+    let cleaned = false;
+    let delayTimer = null;
+    let safetyTimer = null;
+    let flyEl = null;
+
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (delayTimer) {
+        clearTimeout(delayTimer);
+        delayTimer = null;
+      }
+      if (safetyTimer) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
+      if (flyEl && flyEl.parentNode) flyEl.parentNode.removeChild(flyEl);
+      if (targetEl) targetEl.style.visibility = '';
+      if (this.activeFlightCleanups) {
+        this.activeFlightCleanups.delete(cleanup);
+      }
+    };
+
+    if (this.activeFlightCleanups) this.activeFlightCleanups.add(cleanup);
+
+    const startFlight = () => {
+      delayTimer = null;
+      if (cleaned) return;
+
+      flyEl = document.createElement('div');
+      flyEl.className = 'card face-down mm-flying-card mm-flying-draw-card';
+      flyEl.style.left = `${toRect.left}px`;
+      flyEl.style.top = `${toRect.top}px`;
+      flyEl.style.width = `${toRect.width}px`;
+      flyEl.style.height = `${toRect.height}px`;
+
+      const fromCx = fromRect.left + fromRect.width / 2;
+      const fromCy = fromRect.top + fromRect.height / 2;
+      const toCx = toRect.left + toRect.width / 2;
+      const toCy = toRect.top + toRect.height / 2;
+      const dx = fromCx - toCx;
+      const dy = fromCy - toCy;
+      const sx = Math.max(0.45, Math.min(2.4, fromRect.width / toRect.width));
+      const startRot = seat === 'left' ? 12 : seat === 'right' ? -12 : seat === 'top' ? -6 : 5;
+
+      flyEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}) rotate(${startRot}deg)`;
+      document.body.appendChild(flyEl);
+
+      // Force synchronous reflow so the card starts cleanly at the draw pile
+      void flyEl.offsetWidth;
+
+      flyEl.addEventListener('transitionend', (e) => {
+        if (e.propertyName === 'transform') cleanup();
+      });
+      safetyTimer = setTimeout(cleanup, 400);
+
+      flyEl.classList.add('is-in-flight');
+      flyEl.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+    };
+
+    if (delayMs > 0) {
+      delayTimer = setTimeout(startFlight, delayMs);
+    } else {
+      startFlight();
+    }
+  }
+
+  flushPendingDrawFlights() {
+    const drawFlight = this.pendingDrawFlight;
+    this.pendingDrawFlight = null;
+    if (!drawFlight || !drawFlight.fromRect || drawFlight.drawnCount <= 0) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const count = drawFlight.drawnCount;
+    const staggerMs = count <= 1 ? 0 : Math.min(90, Math.floor(360 / (count - 1)));
+
+    if (drawFlight.player && drawFlight.player.isHuman) {
+      const handEls = this.dom.hand ? Array.from(this.dom.hand.children) : [];
+      const targets = handEls.slice(-count);
+      targets.forEach((el, i) => {
+        const toRect = el.getBoundingClientRect();
+        if (toRect.width > 0 && toRect.height > 0) {
+          this.launchSingleDrawFlight(drawFlight.fromRect, toRect, el, 'human', i * staggerMs);
+        }
+      });
+      return;
+    }
+
+    const zones = {
+      top: this.dom.oppTop,
+      left: this.dom.oppLeft,
+      right: this.dom.oppRight
+    };
+    const zone = drawFlight.player ? zones[drawFlight.player.seat] : null;
+    if (!zone) return;
+
+    const miniCards = Array.from(zone.querySelectorAll('.mm-opp-mini-card'));
+    const fallbackEl = zone.querySelector('.mm-opp-card-fan') || zone.querySelector('.mm-opp-card') || zone;
+    const newVisible = Math.max(0, Math.min(8, drawFlight.prevHandCount + count) - Math.min(8, drawFlight.prevHandCount));
+    const hiddenTargets = newVisible > 0 ? miniCards.slice(-newVisible) : [];
+
+    for (let i = 0; i < count; i++) {
+      const targetEl = i >= count - hiddenTargets.length
+        ? (hiddenTargets[i - (count - hiddenTargets.length)] || null)
+        : null;
+      const rectSource = targetEl || miniCards[miniCards.length - 1] || fallbackEl;
+      const toRect = rectSource ? rectSource.getBoundingClientRect() : null;
+      if (toRect && toRect.width > 0 && toRect.height > 0) {
+        this.launchSingleDrawFlight(drawFlight.fromRect, toRect, targetEl, drawFlight.player.seat, i * staggerMs);
+      }
+    }
   }
 
   setLanguage(lang) {
@@ -929,6 +1053,7 @@ class MauMauGame {
     this.moveHistory = [];
     this.animateTopDiscard = false;
     this.pendingPlayFlight = null;
+    this.pendingDrawFlight = null;
     this.roundOver = false;
     this.awaitingSuitChoice = false;
     this.turnTransitioning = false;
@@ -1013,12 +1138,22 @@ class MauMauGame {
   }
 
   drawMultipleCards(player, count) {
+    const prevHandCount = player.hand.length;
+    const fromRect = this.getDrawSourceRect();
     const drawn = [];
     for (let i = 0; i < count; i++) {
       const c = this.drawOneCard();
       if (!c) break;
       player.hand.push(c);
       drawn.push(c);
+    }
+    if (drawn.length > 0 && fromRect) {
+      this.pendingDrawFlight = {
+        player,
+        drawnCount: drawn.length,
+        prevHandCount,
+        fromRect
+      };
     }
     if (drawn.length > 0 && this.host && this.host.sound) {
       this.host.sound.playFlip();
@@ -1437,12 +1572,14 @@ class MauMauGame {
   }
 
   render() {
+    this.cancelActiveFlights();
     this.renderStats();
     this.renderOpponents();
     this.renderCenter();
     this.renderHistory();
     this.renderControls();
     this.renderHand();
+    this.flushPendingDrawFlights();
   }
 
   renderStats() {
@@ -1533,7 +1670,6 @@ class MauMauGame {
 
     // Fanned discard pile showing up to last 4 cards for instant visual history
     if (this.dom.discardPile) {
-      this.cancelActiveFlight();
       const flight = this.pendingPlayFlight;
       this.pendingPlayFlight = null;
       const shouldAnimateTop = this.animateTopDiscard;
