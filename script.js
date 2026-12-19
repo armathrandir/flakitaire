@@ -52,6 +52,7 @@ const STORAGE_KEYS = {
   FELT_THEME: 'solitaire_felt_theme',
   DRAW_MODE: 'solitaire_draw_mode',
   DEAL_TYPE: 'solitaire_deal_type',
+  GAME_MODE: 'flakitaire_game_mode',
   LANGUAGE: 'solitaire_lang_v2',
   MUSIC_ENABLED: 'solitaire_music_v2',
   MUSIC_VOLUME: 'solitaire_music_volume',
@@ -1949,6 +1950,14 @@ class SolitaireGame {
     const urlLang = new URLSearchParams(window.location.search).get('lang');
     this.lang = urlLang || localStorage.getItem(STORAGE_KEYS.LANGUAGE) || 'de';
 
+    const urlGame = new URLSearchParams(window.location.search).get('game');
+    const storedGame = localStorage.getItem(STORAGE_KEYS.GAME_MODE);
+    const initialGame = (urlGame === 'maumau' || urlGame === 'solitaire')
+      ? urlGame
+      : (storedGame === 'maumau' ? 'maumau' : 'solitaire');
+    this.activeGame = initialGame;
+    document.body.setAttribute('data-game', this.activeGame);
+
     this.stock = [];
     this.waste = [];
     this.foundations = [[], [], [], []];
@@ -2021,6 +2030,8 @@ class SolitaireGame {
         document.getElementById('tableau-6')
       ],
       btnNew: document.getElementById('btn-new'),
+      btnGameSwitcher: document.getElementById('btn-game-switcher'),
+      gameSwitcherMenu: document.getElementById('game-switcher-menu'),
       btnUndo: document.getElementById('btn-undo'),
       btnHint: document.getElementById('btn-hint'),
       btnSettings: document.getElementById('btn-settings'),
@@ -2142,15 +2153,19 @@ class SolitaireGame {
 
     this.updateUIText();
     this.render();
+    if (window.mauMauApp && typeof window.mauMauApp.setLanguage === 'function') {
+      window.mauMauApp.setLanguage(lang);
+    }
   }
 
   updateUIText() {
     const t = TRANSLATIONS[this.lang] || TRANSLATIONS.de;
     document.documentElement.lang = this.lang;
-    document.title = t.pageTitle;
-
-    const elMainTitle = document.getElementById('title-main');
-    if (elMainTitle) elMainTitle.textContent = t.mainTitle;
+    if (this.activeGame === 'solitaire') {
+      document.title = t.pageTitle;
+      const elMainTitle = document.getElementById('title-main');
+      if (elMainTitle) elMainTitle.textContent = t.mainTitle;
+    }
 
     const elBadge = document.getElementById('badge-edition');
     if (elBadge) elBadge.textContent = t.badgeEdition;
@@ -2312,11 +2327,11 @@ class SolitaireGame {
     const t = TRANSLATIONS[this.lang] || TRANSLATIONS.de;
     if (this.dealType === 'solvable') {
       this.dom.dealBadge.textContent = t.dealSolvable;
-      this.dom.dealBadge.className = 'badge badge-gold';
+      this.dom.dealBadge.className = 'badge badge-gold solitaire-only';
       this.dom.dealBadge.title = t.dealSolvableTitle;
     } else {
       this.dom.dealBadge.textContent = t.dealRandom;
-      this.dom.dealBadge.className = 'badge';
+      this.dom.dealBadge.className = 'badge solitaire-only';
       this.dom.dealBadge.title = t.dealRandomTitle;
     }
   }
@@ -2335,12 +2350,48 @@ class SolitaireGame {
     window.addEventListener('resize', () => {
       clearTimeout(resizeDebounce);
       resizeDebounce = setTimeout(() => {
-        this.renderTableau();
-        this.renderWaste();
+        if (this.activeGame === 'maumau' && window.mauMauApp) {
+          window.mauMauApp.renderHand();
+        } else {
+          this.renderTableau();
+          this.renderWaste();
+        }
       }, 120);
     });
 
-    this.dom.btnNew.addEventListener('click', () => this.startNewGame());
+    this.dom.btnNew.addEventListener('click', () => {
+      if (this.activeGame === 'maumau' && window.mauMauApp) {
+        window.mauMauApp.startNewGame();
+      } else {
+        this.startNewGame();
+      }
+    });
+
+    if (this.dom.btnGameSwitcher && this.dom.gameSwitcherMenu) {
+      this.dom.btnGameSwitcher.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = this.dom.gameSwitcherMenu.classList.contains('hidden');
+        this.toggleGameSwitcher(isHidden);
+      });
+
+      this.dom.gameSwitcherMenu.querySelectorAll('.game-switcher-item').forEach((item) => {
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const mode = item.getAttribute('data-game');
+          this.toggleGameSwitcher(false);
+          if (mode) this.switchGame(mode);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!this.dom.gameSwitcherMenu.classList.contains('hidden') &&
+            !this.dom.gameSwitcherMenu.contains(e.target) &&
+            e.target !== this.dom.btnGameSwitcher &&
+            !this.dom.btnGameSwitcher.contains(e.target)) {
+          this.toggleGameSwitcher(false);
+        }
+      });
+    }
     this.dom.btnReplay.addEventListener('click', () => this.replayCurrentDeal());
     this.dom.btnUndo.addEventListener('click', () => this.undo());
     this.dom.btnHint.addEventListener('click', () => this.giveHint());
@@ -2380,6 +2431,9 @@ class SolitaireGame {
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (this.dom.gameSwitcherMenu && !this.dom.gameSwitcherMenu.classList.contains('hidden')) {
+          this.toggleGameSwitcher(false);
+        }
         if (this.dom.settingsModal && !this.dom.settingsModal.classList.contains('hidden')) {
           this.closeSettingsModal();
         }
@@ -2703,6 +2757,64 @@ class SolitaireGame {
     }
   }
 
+  // --- Game Mode Switcher (Solitaire <-> Mau Mau) ---
+  toggleGameSwitcher(open) {
+    if (!this.dom.gameSwitcherMenu || !this.dom.btnGameSwitcher) return;
+    this.dom.gameSwitcherMenu.classList.toggle('hidden', !open);
+    this.dom.btnGameSwitcher.setAttribute('aria-expanded', open ? 'true' : 'false');
+    this.dom.btnGameSwitcher.classList.toggle('is-open', open);
+  }
+
+  pauseTimer() {
+    clearInterval(this.timerInterval);
+    this.timerInterval = null;
+  }
+
+  resumeTimer() {
+    if (this.gameWon || this.timerInterval || this.activeGame !== 'solitaire') return;
+    this.timerInterval = setInterval(() => {
+      if (!this.gameWon && this.activeGame === 'solitaire') {
+        this.timerSeconds++;
+        this.updateStats();
+      }
+    }, 1000);
+  }
+
+  switchGame(mode, persist = true) {
+    const targetMode = mode === 'maumau' ? 'maumau' : 'solitaire';
+    this.activeGame = targetMode;
+    document.body.setAttribute('data-game', targetMode);
+    if (persist) {
+      localStorage.setItem(STORAGE_KEYS.GAME_MODE, targetMode);
+    }
+
+    if (this.dom.gameSwitcherMenu) {
+      this.dom.gameSwitcherMenu.querySelectorAll('.game-switcher-item').forEach((item) => {
+        item.classList.toggle('active', item.getAttribute('data-game') === targetMode);
+      });
+    }
+
+    if (targetMode === 'maumau') {
+      this.pauseTimer();
+      this.clearSelection();
+      if (this.dom.winModal) this.dom.winModal.classList.add('hidden');
+      if (this.dom.scoresModal) this.dom.scoresModal.classList.add('hidden');
+      if (window.mauMauApp && typeof window.mauMauApp.activate === 'function') {
+        window.mauMauApp.activate();
+      }
+    } else {
+      if (window.mauMauApp && typeof window.mauMauApp.deactivate === 'function') {
+        window.mauMauApp.deactivate();
+      }
+      const t = TRANSLATIONS[this.lang] || TRANSLATIONS.de;
+      document.title = t.pageTitle;
+      const elMainTitle = document.getElementById('title-main');
+      if (elMainTitle) elMainTitle.textContent = t.mainTitle;
+      this.render();
+      this.resumeTimer();
+    }
+  }
+
   // --- Start & Reset ---
   startNewGame() {
     clearInterval(this.timerInterval);
@@ -2727,7 +2839,7 @@ class SolitaireGame {
       this.sound.startMusic();
     }
     this.timerInterval = setInterval(() => {
-      if (!this.gameWon) {
+      if (!this.gameWon && this.activeGame === 'solitaire') {
         this.timerSeconds++;
         this.updateStats();
       }
@@ -2762,6 +2874,14 @@ class SolitaireGame {
         faceUp: false
       };
     });
+
+    const urlGame = new URLSearchParams(window.location.search).get('game');
+    const storedGame = localStorage.getItem(STORAGE_KEYS.GAME_MODE);
+    const initialGame = (urlGame === 'maumau' || urlGame === 'solitaire')
+      ? urlGame
+      : (storedGame === 'maumau' ? 'maumau' : 'solitaire');
+    this.activeGame = initialGame;
+    document.body.setAttribute('data-game', this.activeGame);
 
     this.stock = [];
     this.waste = [];
@@ -2824,7 +2944,7 @@ class SolitaireGame {
 
     this.updateStats();
     this.timerInterval = setInterval(() => {
-      if (!this.gameWon) {
+      if (!this.gameWon && this.activeGame === 'solitaire') {
         this.timerSeconds++;
         this.updateStats();
       }

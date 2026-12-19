@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=7">
   <link rel="preload" as="image" href="cards/back.webp" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="cards/clubs_11.webp" type="image/webp">
   <link rel="preload" as="image" href="cards/clubs_12.webp" type="image/webp">
@@ -22,18 +22,42 @@
   <link rel="preload" as="image" href="cards/diamonds_12.webp" type="image/webp">
   <link rel="preload" as="image" href="cards/diamonds_13.webp" type="image/webp">
 </head>
-<body data-felt="oak">
+<body data-felt="oak" data-game="solitaire">
   <div class="game-container">
     <!-- Top Control Bar -->
     <header class="header">
       <div class="title-group">
-        <h1 id="title-main">Solitär</h1>
+        <div class="game-switcher">
+          <button type="button" id="btn-game-switcher" class="game-title-btn" aria-haspopup="menu" aria-expanded="false" title="Spiel wechseln">
+            <span id="title-main">Solitär</span>
+            <span class="game-title-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="game-switcher-menu" class="game-switcher-menu hidden" role="menu" aria-label="Spielauswahl">
+            <button type="button" class="game-switcher-item active" data-game="solitaire" role="menuitem">
+              <span class="game-switcher-icon" aria-hidden="true">🃏</span>
+              <span class="game-switcher-text">
+                <span class="game-switcher-name" id="switcher-name-solitaire">Solitär</span>
+                <span class="game-switcher-desc" id="switcher-desc-solitaire">Klassisches Klondike (52 Karten)</span>
+              </span>
+              <span class="game-switcher-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="game-switcher-item" data-game="maumau" role="menuitem">
+              <span class="game-switcher-icon" aria-hidden="true">🂡</span>
+              <span class="game-switcher-text">
+                <span class="game-switcher-name" id="switcher-name-maumau">Mau Mau</span>
+                <span class="game-switcher-desc" id="switcher-desc-maumau">Klassisches Skatblatt (32 Karten)</span>
+              </span>
+              <span class="game-switcher-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </div>
         <span id="badge-edition" class="badge" title="Spezielle Schnaps-Edition">🥃 Schnaps Edition</span>
-        <span id="deal-badge" class="badge" title="Klassische, unmodifizierte Kartenzufallsmischung">🎲 Zufällig</span>
+        <span id="deal-badge" class="badge solitaire-only" title="Klassische, unmodifizierte Kartenzufallsmischung">🎲 Zufällig</span>
+        <span id="maumau-opponents-badge" class="badge maumau-only" title="Anzahl der Gegner">👥 3 Gegner</span>
       </div>
 
-      <!-- Stats display -->
-      <div class="stats-group">
+      <!-- Solitaire Stats display -->
+      <div class="stats-group solitaire-only">
         <div class="stat-box">
           <span id="label-stat-score" class="stat-label">PUNKTE</span>
           <span id="score-val" class="stat-value">0</span>
@@ -48,24 +72,40 @@
         </div>
       </div>
 
+      <!-- Mau Mau Stats display -->
+      <div class="stats-group maumau-only">
+        <div class="stat-box">
+          <span id="label-mm-rounds" class="stat-label">RUNDEN</span>
+          <span id="mm-rounds-val" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span id="label-mm-wins" class="stat-label">SIEGE</span>
+          <span id="mm-wins-val" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span id="label-mm-cards" class="stat-label">KARTEN</span>
+          <span id="mm-cards-val" class="stat-value">5</span>
+        </div>
+      </div>
+
       <!-- Main Action Buttons -->
       <div class="action-buttons">
-        <button id="btn-autocomplete" class="btn btn-gold hidden" title="Alle verdeckten Karten aufgedeckt! Karten automatisch ablegen">
+        <button id="btn-autocomplete" class="btn btn-gold hidden solitaire-only" title="Alle verdeckten Karten aufgedeckt! Karten automatisch ablegen">
           ⚡ Auto-Fertig
         </button>
-        <button id="btn-sweep" class="btn btn-sweep" title="Alle möglichen Karten auf die Ablagestapel legen (oder Rechtsklick / Spielfeld doppeltippen)">
+        <button id="btn-sweep" class="btn btn-sweep solitaire-only" title="Alle möglichen Karten auf die Ablagestapel legen (oder Rechtsklick / Spielfeld doppeltippen)">
           ⚡ Abräumen
         </button>
-        <button id="btn-hint" class="btn btn-secondary" title="Verfügbaren Zug hervorheben">
+        <button id="btn-hint" class="btn btn-secondary solitaire-only" title="Verfügbaren Zug hervorheben">
           💡 Tipp
         </button>
-        <button id="btn-undo" class="btn btn-secondary" title="Letzten Zug rückgängig machen">
+        <button id="btn-undo" class="btn btn-secondary solitaire-only" title="Letzten Zug rückgängig machen">
           ↩ Zurück
         </button>
-        <button id="btn-replay" class="btn btn-secondary" title="Diesen Spielstand von Anfang an neu starten">
+        <button id="btn-replay" class="btn btn-secondary solitaire-only" title="Diesen Spielstand von Anfang an neu starten">
           ↺ Neustart
         </button>
-        <button id="btn-scores" class="btn btn-secondary" title="Bestenliste anzeigen">
+        <button id="btn-scores" class="btn btn-secondary solitaire-only" title="Bestenliste anzeigen">
           🏆 Rekorde
         </button>
         <button id="btn-settings" class="btn btn-secondary" title="Einstellungen öffnen">
@@ -77,8 +117,8 @@
       </div>
     </header>
 
-    <!-- Playing Field -->
-    <main class="table-felt">
+    <!-- Solitaire Playing Field -->
+    <main class="table-felt solitaire-only">
       <!-- Top Row: Stock & Waste on left, Spacer, 4 Foundations on right (Aligned to 7 columns) -->
       <section class="top-row">
         <!-- Col 1: Stock / Draw pile -->
@@ -108,12 +148,55 @@
       </section>
     </main>
 
+    <!-- Mau Mau Playing Field -->
+    <main id="maumau-felt" class="maumau-felt maumau-only" aria-label="Mau Mau Spielfeld">
+      <!-- Top Opponent -->
+      <div id="mm-opp-top" class="mm-opp-zone mm-opp-top"></div>
+
+      <!-- Middle Row: Left Opponent, Center Arena, Right Opponent -->
+      <div class="mm-middle-row">
+        <div id="mm-opp-left" class="mm-opp-zone mm-opp-side"></div>
+
+        <div id="mm-center" class="mm-center-arena">
+          <div class="mm-piles-row">
+            <div class="mm-pile-wrap">
+              <button type="button" id="mm-draw-pile" class="card-slot mm-pile-slot mm-draw-pile" title="Karte ziehen">
+                <div class="card face-down mm-pile-card"></div>
+                <span id="mm-draw-count" class="mm-draw-count">11</span>
+              </button>
+              <span id="mm-draw-label" class="mm-pile-label">Stapel</span>
+            </div>
+
+            <div class="mm-pile-wrap">
+              <div id="mm-discard-pile" class="card-slot mm-pile-slot mm-discard-pile" aria-label="Ablagestapel"></div>
+              <span id="mm-discard-label" class="mm-pile-label">Ablage</span>
+            </div>
+          </div>
+
+          <div id="mm-active-suit-badge" class="mm-active-suit-badge hidden"></div>
+          <div id="mm-turn-banner" class="mm-turn-banner">Du bist dran!</div>
+        </div>
+
+        <div id="mm-opp-right" class="mm-opp-zone mm-opp-side"></div>
+      </div>
+
+      <!-- Player Hand Area -->
+      <section class="mm-player-area">
+        <div id="mm-player-controls" class="mm-player-controls">
+          <button type="button" id="btn-mm-draw" class="btn btn-secondary">Karte ziehen</button>
+          <button type="button" id="btn-mm-pass" class="btn btn-secondary hidden">Weiter</button>
+          <button type="button" id="btn-mm-mau" class="btn btn-gold hidden">Mau!</button>
+        </div>
+        <div id="mm-player-hand" class="mm-hand-fan" aria-label="Deine Karten"></div>
+      </section>
+    </main>
+
     <!-- Notification Toast / In-Game Assistant (Anchored below cards, zero layout shift) -->
     <div id="game-toast" class="toast hidden"></div>
 
     <!-- Quick Help & Alternating Rules Legend -->
     <footer class="footer">
-      <div id="schnaps-legend" class="schnaps-legend">
+      <div id="schnaps-legend" class="schnaps-legend solitaire-only">
         <span id="legend-rules-title">🃏 <strong>Regeln: Wechselnde Farben (Schwarz ⇄ Rot):</strong></span>
         <span class="legend-group">
           <span class="legend-item"><span class="legend-dot dot-dark-beer"></span> <span id="legend-black-glass">Kreuz (♣)</span></span>
@@ -126,6 +209,9 @@
         </span>
         <span class="legend-sep">|</span>
         <span id="legend-sweep-hint">🖱️ <em>Rechtsklick</em>, <strong>⚡ Abräumen</strong> tippen oder Spielfeld doppeltippen zum Ablegen!</span>
+      </div>
+      <div id="maumau-legend" class="schnaps-legend maumau-only">
+        <span id="mm-legend-text">🂡 <strong>Mau Mau (32 Karten):</strong> <strong>7</strong> = +2 ziehen &middot; <strong>8</strong> = Aussetzen &middot; <strong>B</strong> = Farbe wünschen &middot; Bei vorletzter Karte <strong>Mau!</strong> rufen</span>
       </div>
     </footer>
   </div>
@@ -224,7 +310,7 @@
       <div class="settings-section">
         <div id="section-game-title" class="settings-section-title">Spiel & Tisch</div>
         <div class="settings-grid">
-          <div class="setting-item">
+          <div class="setting-item solitaire-only">
             <label class="setting-item-label" for="select-deal-type" id="label-setting-deal">Spielstil:</label>
             <select id="select-deal-type" class="select-input modal-select" title="Garantiert lösbare oder zufällige Spiele wählen">
               <option value="random" selected id="opt-deal-random">🎲 Zufällig (Klassisch)</option>
@@ -232,11 +318,20 @@
             </select>
           </div>
 
-          <div class="setting-item">
+          <div class="setting-item solitaire-only">
             <label class="setting-item-label" for="select-draw-mode" id="label-setting-draw">Karten ziehen:</label>
             <select id="select-draw-mode" class="select-input modal-select" title="Anzahl der gezogenen Karten wählen">
               <option value="1" selected id="opt-draw-1">1 Karte (Einfach)</option>
               <option value="3" id="opt-draw-3">3 Karten (Klassisch)</option>
+            </select>
+          </div>
+
+          <div class="setting-item maumau-only">
+            <label class="setting-item-label" for="select-mm-opponents" id="label-setting-mm-opponents">Gegner (Mau Mau):</label>
+            <select id="select-mm-opponents" class="select-input modal-select" title="Anzahl der Computer-Gegner wählen">
+              <option value="1" id="opt-mm-opp-1">1 Gegner</option>
+              <option value="2" id="opt-mm-opp-2">2 Gegner</option>
+              <option value="3" selected id="opt-mm-opp-3">3 Gegner</option>
             </select>
           </div>
 
@@ -339,12 +434,52 @@
     </div>
   </div>
 
+  <!-- Mau Mau Suit Picker Modal -->
+  <div id="mm-suit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mm-suit-modal-title">
+    <div class="modal-card mm-suit-modal-card">
+      <div id="mm-suit-modal-badge" class="modal-badge">BUBE GESPIELT</div>
+      <h2 id="mm-suit-modal-title">Farbe wählen</h2>
+      <div class="mm-suit-grid">
+        <button type="button" class="mm-suit-btn mm-suit-black" data-suit="clubs">
+          <span class="mm-suit-icon" data-suit-icon="clubs"></span>
+          <span id="mm-suit-label-clubs">Kreuz</span>
+        </button>
+        <button type="button" class="mm-suit-btn mm-suit-black" data-suit="spades">
+          <span class="mm-suit-icon" data-suit-icon="spades"></span>
+          <span id="mm-suit-label-spades">Pik</span>
+        </button>
+        <button type="button" class="mm-suit-btn mm-suit-red" data-suit="hearts">
+          <span class="mm-suit-icon" data-suit-icon="hearts"></span>
+          <span id="mm-suit-label-hearts">Herz</span>
+        </button>
+        <button type="button" class="mm-suit-btn mm-suit-red" data-suit="diamonds">
+          <span class="mm-suit-icon" data-suit-icon="diamonds"></span>
+          <span id="mm-suit-label-diamonds">Karo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mau Mau Round Over Modal -->
+  <div id="mm-win-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mm-win-title">
+    <div class="modal-card">
+      <div id="mm-win-badge" class="modal-badge">🏆 RUNDE BEENDET</div>
+      <h2 id="mm-win-title">Gewonnen!</h2>
+      <p id="mm-win-desc">Du hast alle Karten abgelegt!</p>
+      <div id="mm-win-standings" class="win-stats mm-standings"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-mm-play-again" class="btn btn-primary btn-large">Neue Runde</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Background Music Audio Element (Authentic Irish Folk Playlist - 4 Tracks) -->
   <audio id="bg-music" src="music/irish_folk_1.mp3" preload="none"></audio>
 
   <!-- Canvas for celebration fireworks / confetti -->
   <canvas id="fireworks-canvas"></canvas>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=7"></script>
+  <script src="maumau.js?v=1"></script>
 </body>
 </html>
