@@ -1364,7 +1364,11 @@ class MauMauGame {
       };
     }
     if (drawn.length > 0 && this.host && this.host.sound) {
-      this.host.sound.playFlip();
+      if (this.host.sound.soundDrinksEnabled) {
+        this.host.sound.playFoundation();
+      } else {
+        this.host.sound.playFlip();
+      }
     }
     return drawn;
   }
@@ -1541,7 +1545,7 @@ class MauMauGame {
     this.awaitingSuitChoice = false;
     this.activeSuit = suit;
     if (this.dom.suitModal) this.dom.suitModal.classList.add('hidden');
-    if (this.host && this.host.sound) this.host.sound.playFoundation();
+    if (this.host && this.host.sound) this.host.sound.playFlip();
 
     const meta = this.pendingJackMeta || { player: this.players[0], card: this.getTopDiscard(), calledMau: false, forgotMau: false };
     this.pendingJackMeta = null;
@@ -1568,6 +1572,7 @@ class MauMauGame {
     }
     if (card.rank === this.getSkipRank()) {
       const skipped = this.players[this.getNextPlayerIdx(1)];
+      if (this.host && this.host.sound) this.host.sound.playFoundation();
       this.showBubble(skipped.id, this.t.toastSkipped(skipped.name));
       this.notify(this.t.toastSkipped(skipped.name));
       return { steps: 2, entryMeta: {}, skippedPlayer: skipped };
