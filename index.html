@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <link rel="preload" as="image" href="cards/back.webp" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="cards/clubs_11.webp" type="image/webp">
   <link rel="preload" as="image" href="cards/clubs_12.webp" type="image/webp">
@@ -53,7 +53,7 @@
         </div>
         <span id="badge-edition" class="badge" title="Spezielle Schnaps-Edition">🥃 Schnaps Edition</span>
         <span id="deal-badge" class="badge solitaire-only" title="Klassische, unmodifizierte Kartenzufallsmischung">🎲 Zufällig</span>
-        <span id="maumau-opponents-badge" class="badge maumau-only" title="Anzahl der Gegner">👥 3 Gegner</span>
+        <button type="button" id="btn-mm-opponents" class="badge badge-btn maumau-only" title="Gegner wählen">👥 Gegner wählen</button>
       </div>
 
       <!-- Solitaire Stats display -->
@@ -175,6 +175,7 @@
 
           <div id="mm-active-suit-badge" class="mm-active-suit-badge hidden"></div>
           <div id="mm-turn-banner" class="mm-turn-banner">Du bist dran!</div>
+          <div id="mm-history-strip" class="mm-history-strip" aria-label="Spielverlauf"></div>
         </div>
 
         <div id="mm-opp-right" class="mm-opp-zone mm-opp-side"></div>
@@ -327,12 +328,8 @@
           </div>
 
           <div class="setting-item maumau-only">
-            <label class="setting-item-label" for="select-mm-opponents" id="label-setting-mm-opponents">Gegner (Mau Mau):</label>
-            <select id="select-mm-opponents" class="select-input modal-select" title="Anzahl der Computer-Gegner wählen">
-              <option value="1" id="opt-mm-opp-1">1 Gegner</option>
-              <option value="2" id="opt-mm-opp-2">2 Gegner</option>
-              <option value="3" selected id="opt-mm-opp-3">3 Gegner</option>
-            </select>
+            <label class="setting-item-label" id="label-setting-mm-opponents">Gegner (Mau Mau):</label>
+            <button type="button" id="btn-settings-mm-opponents" class="btn btn-secondary modal-select">👥 Gegner auswählen…</button>
           </div>
 
           <div class="setting-item">
@@ -460,6 +457,27 @@
     </div>
   </div>
 
+  <!-- Mau Mau Opponent Selection Modal -->
+  <div id="mm-setup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mm-setup-title">
+    <div class="modal-card mm-roster-modal-card">
+      <div class="modal-header-row">
+        <div>
+          <div id="mm-setup-badge" class="modal-badge">MAU MAU</div>
+          <h2 id="mm-setup-title">Gegner auswählen</h2>
+          <p id="mm-setup-subtitle" class="mm-setup-subtitle">Wähle 1 bis 3 Gegner (0/3 gewählt)</p>
+        </div>
+        <button type="button" id="btn-mm-setup-x" class="modal-close-icon hidden" title="Schließen" aria-label="Schließen">&times;</button>
+      </div>
+
+      <div id="mm-roster-grid" class="mm-roster-grid" role="group" aria-label="Verfügbare Gegner"></div>
+
+      <div class="modal-actions mm-setup-actions">
+        <button type="button" id="btn-mm-setup-random" class="btn btn-secondary">🎲 Zufällig</button>
+        <button type="button" id="btn-mm-setup-start" class="btn btn-primary btn-large" disabled>Spiel starten</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Mau Mau Round Over Modal -->
   <div id="mm-win-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mm-win-title">
     <div class="modal-card">
@@ -468,6 +486,7 @@
       <p id="mm-win-desc">Du hast alle Karten abgelegt!</p>
       <div id="mm-win-standings" class="win-stats mm-standings"></div>
       <div class="modal-actions">
+        <button type="button" id="btn-mm-change-opponents" class="btn btn-secondary btn-large">Gegner ändern</button>
         <button type="button" id="btn-mm-play-again" class="btn btn-primary btn-large">Neue Runde</button>
       </div>
     </div>
@@ -479,7 +498,7 @@
   <!-- Canvas for celebration fireworks / confetti -->
   <canvas id="fireworks-canvas"></canvas>
 
-  <script src="script.js?v=7"></script>
-  <script src="maumau.js?v=1"></script>
+  <script src="script.js?v=8"></script>
+  <script src="maumau.js?v=2"></script>
 </body>
 </html>

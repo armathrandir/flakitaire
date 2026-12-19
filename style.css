@@ -2225,7 +2225,7 @@ body[data-game="solitaire"] .maumau-only {
   }
 
   .mm-piles-row {
-    gap: 10px;
+    gap: 20px;
   }
 
   .mm-pile-slot {
@@ -2248,5 +2248,293 @@ body[data-game="solitaire"] .maumau-only {
 
   .mm-hand-card.is-playable:hover {
     transform: translateY(-6px);
+  }
+}
+
+/* ==========================================================================
+   Mau Mau Opponent Picker, Avatars, Fanned Discard & Visual Move History
+   ========================================================================== */
+
+.badge-btn {
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.badge-btn:hover {
+  background: rgba(255, 202, 40, 0.32);
+  border-color: rgba(255, 202, 40, 0.72);
+  transform: translateY(-1px);
+}
+
+.mm-avatar,
+.mm-avatar-sm,
+.mm-avatar-xs {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 14%;
+  background: #ffffff;
+  border: 1.5px solid #d8b24c;
+  flex-shrink: 0;
+  display: block;
+}
+
+.mm-avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.mm-avatar-sm {
+  width: 24px;
+  height: 24px;
+}
+
+.mm-avatar-xs {
+  width: 18px;
+  height: 18px;
+  border-width: 1px;
+}
+
+.mm-avatar-you {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-gold);
+  color: #161616;
+  font-size: 0.65rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Opponent Picker Modal */
+.mm-roster-modal-card {
+  max-width: 480px;
+  width: 94%;
+  text-align: left;
+  padding: 22px 24px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.mm-setup-subtitle {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 2px;
+}
+
+.mm-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.mm-roster-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.3);
+  color: #f5f5f5;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.mm-roster-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 202, 40, 0.45);
+}
+
+.mm-roster-item.is-selected {
+  background: rgba(255, 202, 40, 0.18);
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 12px rgba(255, 202, 40, 0.28);
+}
+
+.mm-roster-name {
+  flex: 1;
+  text-align: left;
+}
+
+.mm-roster-check {
+  font-weight: 800;
+  color: var(--accent-gold);
+  opacity: 0;
+  font-size: 0.95rem;
+}
+
+.mm-roster-item.is-selected .mm-roster-check {
+  opacity: 1;
+}
+
+.mm-setup-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mm-setup-actions #btn-mm-setup-start:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Fanned Discard Pile & Land Animation */
+.mm-discard-pile {
+  overflow: visible;
+  border-color: transparent;
+  background: transparent;
+}
+
+.mm-discard-prev-card {
+  opacity: 0.72;
+  filter: brightness(0.9);
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.mm-just-played {
+  animation: mmCardLand 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mmCardLand {
+  0% {
+    transform: scale(1.14) translateY(-10px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 202, 40, 0.6);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Visual Move History Strip */
+.mm-history-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 2px 4px;
+}
+
+.mm-history-strip.is-empty {
+  display: none;
+}
+
+.mm-history-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+}
+
+.mm-history-pill.is-latest {
+  background: rgba(20, 32, 22, 0.88);
+  border-color: rgba(255, 202, 40, 0.62);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.mm-hist-name {
+  font-weight: 700;
+}
+
+.mm-hist-card {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-weight: 800;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.mm-hist-card.is-red {
+  background: #ffffff;
+  color: #b71c1c;
+}
+
+.mm-hist-card.is-black {
+  background: #ffffff;
+  color: #161616;
+}
+
+.mm-hist-card.is-action {
+  background: rgba(255, 202, 40, 0.22);
+  color: #ffe082;
+}
+
+.mm-hist-extra {
+  font-style: normal;
+  font-weight: 800;
+  color: #ffe082;
+  font-size: 0.7rem;
+}
+
+.mm-standing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mm-standing-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .mm-roster-modal-card {
+    padding: 16px 14px;
+  }
+
+  .mm-roster-grid {
+    gap: 6px;
+    margin: 10px 0 14px;
+  }
+
+  .mm-roster-item {
+    padding: 6px 8px;
+    gap: 8px;
+    font-size: 0.84rem;
+  }
+
+  .mm-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mm-avatar-sm {
+    width: 19px;
+    height: 19px;
+  }
+
+  .mm-history-strip {
+    gap: 4px;
+  }
+
+  .mm-history-pill {
+    font-size: 0.64rem;
+    padding: 2px 6px 2px 3px;
+  }
+
+  .mm-hist-card {
+    font-size: 0.64rem;
+    padding: 1px 4px;
   }
 }

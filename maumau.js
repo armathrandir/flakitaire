@@ -1,14 +1,36 @@
 /**
- * Classic German Mau Mau Engine (32-card Skat deck, 7-Ace, 1-3 AI opponents)
- * Integrates seamlessly with Flakitaire's card renderer, WebP portraits,
- * SVG suits, sound effects, celebration fireworks, and 6-language localization.
+ * Classic German Mau Mau Engine (32-card Skat deck, 7-Ace, 1-3 chosen AI opponents)
+ * Features:
+ * - Alphabetical 10-person opponent roster with face thumbnails (no auto-assigned defaults)
+ * - Guaranteed 1000ms display pause after every played card before the next player acts
+ * - Visual play history: fanned recent cards on the discard pile + compact move-history strip
+ * - Full 6-language localization (DE, EN, ES, RU, SV, IT)
  */
 
 const MAUMAU_STORAGE_KEYS = {
-  OPPONENTS: 'flakitaire_mm_opponents',
+  SELECTED_OPPONENTS: 'flakitaire_mm_selected_opponents',
   ROUNDS: 'flakitaire_mm_rounds',
   WINS: 'flakitaire_mm_wins'
 };
+
+const CARD_PLAY_DELAY_MS = 1000;
+const AI_THINK_DELAY_MS = 350;
+const MAX_HISTORY_ENTRIES = 6;
+const VISIBLE_HISTORY_ENTRIES = 4;
+
+// Strictly alphabetical opponent roster (10 people mapped to existing cards/*.webp portraits)
+const MAUMAU_ROSTER = [
+  { id: 'andre',  name: 'Andre',  suit: 'spades',   rank: 11 },
+  { id: 'bjoern', name: 'Björn',  suit: 'diamonds', rank: 13 },
+  { id: 'eike',   name: 'Eike',   suit: 'hearts',   rank: 11 },
+  { id: 'frank',  name: 'Frank',  suit: 'clubs',    rank: 13 },
+  { id: 'jessi',  name: 'Jessi',  suit: 'clubs',    rank: 12 },
+  { id: 'justyn', name: 'Justyn', suit: 'clubs',    rank: 11 },
+  { id: 'mia',    name: 'Mia',    suit: 'diamonds', rank: 12 },
+  { id: 'nicole', name: 'Nicole', suit: 'spades',   rank: 12 },
+  { id: 'roland', name: 'Roland', suit: 'spades',   rank: 13 },
+  { id: 'timon',  name: 'Timon',  suit: 'diamonds', rank: 11 }
+];
 
 const MAUMAU_I18N = {
   de: {
@@ -29,15 +51,23 @@ const MAUMAU_I18N = {
     btnPass: 'Weiter',
     btnMau: 'Mau!',
     btnPlayAgain: 'Neue Runde',
-    opponentsBadge: (n) => n === 1 ? '👥 1 Gegner' : `👥 ${n} Gegner`,
+    btnChangeOpponents: 'Gegner ändern',
+    btnSelectOpponents: '👥 Gegner wählen…',
+    opponentsBadgeNone: '👥 Gegner wählen',
+    opponentsBadge: (names) => `👥 ${names.join(', ')}`,
     settingOpponents: 'Gegner (Mau Mau):',
-    optOpp: (n) => n === 1 ? '1 Gegner' : `${n} Gegner`,
+    setupBadge: 'MAU MAU',
+    setupTitle: 'Gegner auswählen',
+    setupSubtitle: (count) => `Wähle 1 bis 3 Gegner (${count}/3 gewählt)`,
+    setupRandom: '🎲 Zufällig',
+    setupStart: 'Spiel starten',
+    setupMaxToast: 'Maximal 3 Gegner auswählbar.',
+    setupMinToast: 'Bitte wähle mindestens 1 Gegner.',
     yourTurn: 'Du bist dran!',
     yourTurnDraw: 'Karte spielen oder Weiter',
     yourTurnPenalty: (n) => `7 legen oder +${n} ziehen!`,
     oppTurn: (name) => `${name} ist dran...`,
     youName: 'Du',
-    oppNames: ['Frank', 'Jessi', 'Roland'],
     suitPickerBadge: 'BUBE GESPIELT',
     suitPickerTitle: 'Farbe wählen',
     suitNames: { clubs: 'Kreuz', spades: 'Pik', hearts: 'Herz', diamonds: 'Karo' },
@@ -62,7 +92,9 @@ const MAUMAU_I18N = {
     loseDesc: (name) => `${name} hat alle Karten zuerst abgelegt.`,
     standingCards: (n) => n === 1 ? '1 Karte' : `${n} Karten`,
     standingPts: (p) => `${p} Pkt.`,
-    standingWinner: 'Sieger!'
+    standingWinner: 'Sieger!',
+    historyPass: 'Pass',
+    historyDrew: (n) => `+${n}`
   },
   en: {
     pageTitle: 'Classic Mau Mau - Schnaps Edition',
@@ -82,15 +114,23 @@ const MAUMAU_I18N = {
     btnPass: 'Pass',
     btnMau: 'Mau!',
     btnPlayAgain: 'New round',
-    opponentsBadge: (n) => n === 1 ? '👥 1 Opponent' : `👥 ${n} Opponents`,
+    btnChangeOpponents: 'Change opponents',
+    btnSelectOpponents: '👥 Select opponents…',
+    opponentsBadgeNone: '👥 Choose opponents',
+    opponentsBadge: (names) => `👥 ${names.join(', ')}`,
     settingOpponents: 'Opponents (Mau Mau):',
-    optOpp: (n) => n === 1 ? '1 Opponent' : `${n} Opponents`,
+    setupBadge: 'MAU MAU',
+    setupTitle: 'Choose opponents',
+    setupSubtitle: (count) => `Pick 1 to 3 opponents (${count}/3 selected)`,
+    setupRandom: '🎲 Random',
+    setupStart: 'Start game',
+    setupMaxToast: 'You can select up to 3 opponents.',
+    setupMinToast: 'Please choose at least 1 opponent.',
     yourTurn: 'Your turn!',
     yourTurnDraw: 'Play drawn card or pass',
     yourTurnPenalty: (n) => `Play a 7 or draw +${n}!`,
     oppTurn: (name) => `${name}'s turn...`,
     youName: 'You',
-    oppNames: ['Frank', 'Jessi', 'Roland'],
     suitPickerBadge: 'JACK PLAYED',
     suitPickerTitle: 'Choose a suit',
     suitNames: { clubs: 'Clubs', spades: 'Spades', hearts: 'Hearts', diamonds: 'Diamonds' },
@@ -115,7 +155,9 @@ const MAUMAU_I18N = {
     loseDesc: (name) => `${name} shed all their cards first.`,
     standingCards: (n) => n === 1 ? '1 card' : `${n} cards`,
     standingPts: (p) => `${p} pts`,
-    standingWinner: 'Winner!'
+    standingWinner: 'Winner!',
+    historyPass: 'Pass',
+    historyDrew: (n) => `+${n}`
   },
   es: {
     pageTitle: 'Mau Mau Clásico - Schnaps Edition',
@@ -135,15 +177,23 @@ const MAUMAU_I18N = {
     btnPass: 'Pasar',
     btnMau: '¡Mau!',
     btnPlayAgain: 'Nueva ronda',
-    opponentsBadge: (n) => n === 1 ? '👥 1 Rival' : `👥 ${n} Rivales`,
+    btnChangeOpponents: 'Cambiar rivales',
+    btnSelectOpponents: '👥 Elegir rivales…',
+    opponentsBadgeNone: '👥 Elegir rivales',
+    opponentsBadge: (names) => `👥 ${names.join(', ')}`,
     settingOpponents: 'Rivales (Mau Mau):',
-    optOpp: (n) => n === 1 ? '1 Rival' : `${n} Rivales`,
+    setupBadge: 'MAU MAU',
+    setupTitle: 'Elegir rivales',
+    setupSubtitle: (count) => `Elige de 1 a 3 rivales (${count}/3)`,
+    setupRandom: '🎲 Aleatorio',
+    setupStart: 'Empezar',
+    setupMaxToast: 'Máximo 3 rivales.',
+    setupMinToast: 'Elige al menos 1 rival.',
     yourTurn: '¡Tu turno!',
     yourTurnDraw: 'Juega o pasa',
     yourTurnPenalty: (n) => `¡Juega un 7 o roba +${n}!`,
     oppTurn: (name) => `Turno de ${name}...`,
     youName: 'Tú',
-    oppNames: ['Frank', 'Jessi', 'Roland'],
     suitPickerBadge: 'JOTA JUGADA',
     suitPickerTitle: 'Elige un palo',
     suitNames: { clubs: 'Tréboles', spades: 'Picas', hearts: 'Corazones', diamonds: 'Diamantes' },
@@ -168,7 +218,9 @@ const MAUMAU_I18N = {
     loseDesc: (name) => `${name} se quedó sin cartas primero.`,
     standingCards: (n) => n === 1 ? '1 carta' : `${n} cartas`,
     standingPts: (p) => `${p} pts`,
-    standingWinner: '¡Ganador!'
+    standingWinner: '¡Ganador!',
+    historyPass: 'Paso',
+    historyDrew: (n) => `+${n}`
   },
   ru: {
     pageTitle: 'Классический Мау-Мау - Schnaps Edition',
@@ -188,15 +240,23 @@ const MAUMAU_I18N = {
     btnPass: 'Пас',
     btnMau: 'Мау!',
     btnPlayAgain: 'Новый раунд',
-    opponentsBadge: (n) => `👥 ${n} соперн.`,
+    btnChangeOpponents: 'Сменить соперников',
+    btnSelectOpponents: '👥 Выбрать соперников…',
+    opponentsBadgeNone: '👥 Соперники',
+    opponentsBadge: (names) => `👥 ${names.join(', ')}`,
     settingOpponents: 'Соперники (Мау-Мау):',
-    optOpp: (n) => `${n} соперн.`,
+    setupBadge: 'МАУ-МАУ',
+    setupTitle: 'Выбор соперников',
+    setupSubtitle: (count) => `Выберите от 1 до 3 (${count}/3)`,
+    setupRandom: '🎲 Случайно',
+    setupStart: 'Начать игру',
+    setupMaxToast: 'Можно выбрать не более 3 соперников.',
+    setupMinToast: 'Выберите хотя бы 1 соперника.',
     yourTurn: 'Ваш ход!',
     yourTurnDraw: 'Сыграйте карту или пас',
     yourTurnPenalty: (n) => `Сыграйте 7 или возьмите +${n}!`,
     oppTurn: (name) => `Ход: ${name}...`,
     youName: 'Вы',
-    oppNames: ['Frank', 'Jessi', 'Roland'],
     suitPickerBadge: 'ВАЛЕТ',
     suitPickerTitle: 'Выберите масть',
     suitNames: { clubs: 'Трефы', spades: 'Пики', hearts: 'Черви', diamonds: 'Бубны' },
@@ -221,7 +281,9 @@ const MAUMAU_I18N = {
     loseDesc: (name) => `${name} первым сбросил все карты.`,
     standingCards: (n) => `${n} карт.`,
     standingPts: (p) => `${p} очк.`,
-    standingWinner: 'Победитель!'
+    standingWinner: 'Победитель!',
+    historyPass: 'Пас',
+    historyDrew: (n) => `+${n}`
   },
   sv: {
     pageTitle: 'Klassisk Mau Mau - Schnaps Edition',
@@ -241,15 +303,23 @@ const MAUMAU_I18N = {
     btnPass: 'Pass',
     btnMau: 'Mau!',
     btnPlayAgain: 'Ny runda',
-    opponentsBadge: (n) => n === 1 ? '👥 1 Motståndare' : `👥 ${n} Motståndare`,
+    btnChangeOpponents: 'Byt motståndare',
+    btnSelectOpponents: '👥 Välj motståndare…',
+    opponentsBadgeNone: '👥 Välj motståndare',
+    opponentsBadge: (names) => `👥 ${names.join(', ')}`,
     settingOpponents: 'Motståndare (Mau Mau):',
-    optOpp: (n) => n === 1 ? '1 Motståndare' : `${n} Motståndare`,
+    setupBadge: 'MAU MAU',
+    setupTitle: 'Välj motståndare',
+    setupSubtitle: (count) => `Välj 1 till 3 motståndare (${count}/3)`,
+    setupRandom: '🎲 Slumpa',
+    setupStart: 'Starta spel',
+    setupMaxToast: 'Högst 3 motståndare.',
+    setupMinToast: 'Välj minst 1 motståndare.',
     yourTurn: 'Din tur!',
     yourTurnDraw: 'Spela eller passa',
     yourTurnPenalty: (n) => `Lägg en 7 eller dra +${n}!`,
     oppTurn: (name) => `${name}s tur...`,
     youName: 'Du',
-    oppNames: ['Frank', 'Jessi', 'Roland'],
     suitPickerBadge: 'KNEKT SPELAD',
     suitPickerTitle: 'Välj färg',
     suitNames: { clubs: 'Klöver', spades: 'Spader', hearts: 'Hjärter', diamonds: 'Ruter' },
@@ -274,7 +344,9 @@ const MAUMAU_I18N = {
     loseDesc: (name) => `${name} blev av med alla kort först.`,
     standingCards: (n) => `${n} kort`,
     standingPts: (p) => `${p} p`,
-    standingWinner: 'Vinnare!'
+    standingWinner: 'Vinnare!',
+    historyPass: 'Pass',
+    historyDrew: (n) => `+${n}`
   },
   it: {
     pageTitle: 'Mau Mau Classico - Schnaps Edition',
@@ -294,15 +366,23 @@ const MAUMAU_I18N = {
     btnPass: 'Passa',
     btnMau: 'Mau!',
     btnPlayAgain: 'Nuova mano',
-    opponentsBadge: (n) => n === 1 ? '👥 1 Avversario' : `👥 ${n} Avversari`,
+    btnChangeOpponents: 'Cambia avversari',
+    btnSelectOpponents: '👥 Scegli avversari…',
+    opponentsBadgeNone: '👥 Scegli avversari',
+    opponentsBadge: (names) => `👥 ${names.join(', ')}`,
     settingOpponents: 'Avversari (Mau Mau):',
-    optOpp: (n) => n === 1 ? '1 Avversario' : `${n} Avversari`,
+    setupBadge: 'MAU MAU',
+    setupTitle: 'Scegli avversari',
+    setupSubtitle: (count) => `Scegli da 1 a 3 avversari (${count}/3)`,
+    setupRandom: '🎲 Casuale',
+    setupStart: 'Inizia partita',
+    setupMaxToast: 'Massimo 3 avversari.',
+    setupMinToast: 'Scegli almeno 1 avversario.',
     yourTurn: 'Tocca a te!',
     yourTurnDraw: 'Gioca o passa',
     yourTurnPenalty: (n) => `Gioca un 7 o pesca +${n}!`,
     oppTurn: (name) => `Turno di ${name}...`,
     youName: 'Tu',
-    oppNames: ['Frank', 'Jessi', 'Roland'],
     suitPickerBadge: 'FANTE GIOCATO',
     suitPickerTitle: 'Scegli seme',
     suitNames: { clubs: 'Fiori', spades: 'Picche', hearts: 'Cuori', diamonds: 'Quadri' },
@@ -327,7 +407,9 @@ const MAUMAU_I18N = {
     loseDesc: (name) => `${name} ha finito le carte per primo.`,
     standingCards: (n) => n === 1 ? '1 carta' : `${n} carte`,
     standingPts: (p) => `${p} pt`,
-    standingWinner: 'Vincitore!'
+    standingWinner: 'Vincitore!',
+    historyPass: 'Passa',
+    historyDrew: (n) => `+${n}`
   }
 };
 
@@ -337,8 +419,8 @@ class MauMauGame {
     this.lang = (solitaireApp && solitaireApp.lang) || 'de';
     this.active = false;
 
-    const storedOpp = parseInt(localStorage.getItem(MAUMAU_STORAGE_KEYS.OPPONENTS) || '3', 10);
-    this.opponentCount = [1, 2, 3].includes(storedOpp) ? storedOpp : 3;
+    this.selectedOpponentIds = this.loadSelectedOpponents();
+    this.draftOpponentIds = this.selectedOpponentIds.slice();
     this.roundsPlayed = parseInt(localStorage.getItem(MAUMAU_STORAGE_KEYS.ROUNDS) || '0', 10) || 0;
     this.winsCount = parseInt(localStorage.getItem(MAUMAU_STORAGE_KEYS.WINS) || '0', 10) || 0;
 
@@ -351,19 +433,53 @@ class MauMauGame {
     this.hasDrawnThisTurn = false;
     this.humanSaidMau = false;
     this.awaitingSuitChoice = false;
+    this.turnTransitioning = false;
+    this.lastPlayedCardId = null;
+    this.moveHistory = [];
     this.roundOver = false;
     this.aiTimer = null;
+    this.turnTimer = null;
     this.bubbleTimers = {};
     this.bubbles = {};
 
     this.initDOM();
     this.initEvents();
     this.populateSuitPickerIcons();
+    this.renderRosterGrid();
     this.updateUIText();
   }
 
   get t() {
     return MAUMAU_I18N[this.lang] || MAUMAU_I18N.de;
+  }
+
+  loadSelectedOpponents() {
+    try {
+      const raw = localStorage.getItem(MAUMAU_STORAGE_KEYS.SELECTED_OPPONENTS);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      const validIds = new Set(MAUMAU_ROSTER.map((r) => r.id));
+      return parsed.filter((id, idx) => validIds.has(id) && parsed.indexOf(id) === idx).slice(0, 3);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  getRosterMember(id) {
+    return MAUMAU_ROSTER.find((r) => r.id === id) || null;
+  }
+
+  getAvatarSrc(rosterMember) {
+    if (!rosterMember) return '';
+    return getResolvedCourtPortraitSrc(rosterMember.suit, rosterMember.rank);
+  }
+
+  getSelectedNames() {
+    return this.selectedOpponentIds
+      .map((id) => this.getRosterMember(id))
+      .filter(Boolean)
+      .map((r) => r.name);
   }
 
   initDOM() {
@@ -379,6 +495,7 @@ class MauMauGame {
       discardLabel: document.getElementById('mm-discard-label'),
       activeSuitBadge: document.getElementById('mm-active-suit-badge'),
       turnBanner: document.getElementById('mm-turn-banner'),
+      historyStrip: document.getElementById('mm-history-strip'),
       btnDraw: document.getElementById('btn-mm-draw'),
       btnPass: document.getElementById('btn-mm-pass'),
       btnMau: document.getElementById('btn-mm-mau'),
@@ -386,8 +503,15 @@ class MauMauGame {
       roundsVal: document.getElementById('mm-rounds-val'),
       winsVal: document.getElementById('mm-wins-val'),
       cardsVal: document.getElementById('mm-cards-val'),
-      opponentsBadge: document.getElementById('maumau-opponents-badge'),
-      selectOpponents: document.getElementById('select-mm-opponents'),
+      btnOpponents: document.getElementById('btn-mm-opponents'),
+      btnSettingsOpponents: document.getElementById('btn-settings-mm-opponents'),
+      btnChangeOpponents: document.getElementById('btn-mm-change-opponents'),
+      setupModal: document.getElementById('mm-setup-modal'),
+      setupSubtitle: document.getElementById('mm-setup-subtitle'),
+      setupCloseX: document.getElementById('btn-mm-setup-x'),
+      rosterGrid: document.getElementById('mm-roster-grid'),
+      btnSetupRandom: document.getElementById('btn-mm-setup-random'),
+      btnSetupStart: document.getElementById('btn-mm-setup-start'),
       suitModal: document.getElementById('mm-suit-modal'),
       winModal: document.getElementById('mm-win-modal'),
       winBadge: document.getElementById('mm-win-badge'),
@@ -396,10 +520,6 @@ class MauMauGame {
       winStandings: document.getElementById('mm-win-standings'),
       btnPlayAgain: document.getElementById('btn-mm-play-again')
     };
-
-    if (this.dom.selectOpponents) {
-      this.dom.selectOpponents.value = String(this.opponentCount);
-    }
   }
 
   populateSuitPickerIcons() {
@@ -425,11 +545,42 @@ class MauMauGame {
     if (this.dom.btnPlayAgain) {
       this.dom.btnPlayAgain.addEventListener('click', () => this.startNewGame());
     }
-    if (this.dom.selectOpponents) {
-      this.dom.selectOpponents.addEventListener('change', (e) => {
-        const count = parseInt(e.target.value, 10);
-        this.setOpponentCount(count);
+    if (this.dom.btnOpponents) {
+      this.dom.btnOpponents.addEventListener('click', () => this.openSetupModal());
+    }
+    if (this.dom.btnSettingsOpponents) {
+      this.dom.btnSettingsOpponents.addEventListener('click', () => {
+        if (this.host && typeof this.host.closeSettingsModal === 'function') {
+          this.host.closeSettingsModal();
+        }
+        this.openSetupModal();
       });
+    }
+    if (this.dom.btnChangeOpponents) {
+      this.dom.btnChangeOpponents.addEventListener('click', () => {
+        if (this.dom.winModal) this.dom.winModal.classList.add('hidden');
+        this.openSetupModal();
+      });
+    }
+    if (this.dom.setupCloseX) {
+      this.dom.setupCloseX.addEventListener('click', () => this.closeSetupModal());
+    }
+    if (this.dom.setupModal) {
+      this.dom.setupModal.addEventListener('click', (e) => {
+        if (e.target === this.dom.setupModal && this.players.length > 0) {
+          this.closeSetupModal();
+        }
+      });
+    }
+    if (this.dom.btnSetupRandom) {
+      this.dom.btnSetupRandom.addEventListener('click', () => {
+        const shuffled = this.shuffle(MAUMAU_ROSTER).slice(0, 3);
+        this.draftOpponentIds = shuffled.map((r) => r.id);
+        this.renderRosterGrid();
+      });
+    }
+    if (this.dom.btnSetupStart) {
+      this.dom.btnSetupStart.addEventListener('click', () => this.confirmOpponentSelection());
     }
     document.querySelectorAll('.mm-suit-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -439,14 +590,90 @@ class MauMauGame {
     });
   }
 
+  openSetupModal() {
+    this.draftOpponentIds = this.selectedOpponentIds.slice();
+    this.renderRosterGrid();
+    if (this.dom.setupCloseX) {
+      this.dom.setupCloseX.classList.toggle('hidden', this.players.length === 0);
+    }
+    if (this.dom.setupModal) {
+      this.dom.setupModal.classList.remove('hidden');
+    }
+  }
+
+  closeSetupModal() {
+    if (this.dom.setupModal) {
+      this.dom.setupModal.classList.add('hidden');
+    }
+  }
+
+  toggleDraftOpponent(id) {
+    const idx = this.draftOpponentIds.indexOf(id);
+    if (idx !== -1) {
+      this.draftOpponentIds.splice(idx, 1);
+    } else {
+      if (this.draftOpponentIds.length >= 3) {
+        this.notify(this.t.setupMaxToast);
+        return;
+      }
+      this.draftOpponentIds.push(id);
+    }
+    this.renderRosterGrid();
+  }
+
+  confirmOpponentSelection() {
+    if (this.draftOpponentIds.length === 0) {
+      this.notify(this.t.setupMinToast);
+      return;
+    }
+    this.selectedOpponentIds = this.draftOpponentIds.slice(0, 3);
+    localStorage.setItem(MAUMAU_STORAGE_KEYS.SELECTED_OPPONENTS, JSON.stringify(this.selectedOpponentIds));
+    this.closeSetupModal();
+    this.updateUIText();
+    this.startNewGame();
+  }
+
+  renderRosterGrid() {
+    if (!this.dom.rosterGrid) return;
+    this.dom.rosterGrid.innerHTML = '';
+
+    MAUMAU_ROSTER.forEach((member) => {
+      const isSelected = this.draftOpponentIds.includes(member.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mm-roster-item${isSelected ? ' is-selected' : ''}`;
+      btn.setAttribute('data-roster-id', member.id);
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      btn.innerHTML = `
+        <img class="mm-avatar" src="${this.getAvatarSrc(member)}" alt="${escapeHtml(member.name)}" decoding="sync" loading="eager">
+        <span class="mm-roster-name">${escapeHtml(member.name)}</span>
+        <span class="mm-roster-check" aria-hidden="true">✓</span>
+      `;
+      btn.addEventListener('click', () => this.toggleDraftOpponent(member.id));
+      this.dom.rosterGrid.appendChild(btn);
+    });
+
+    if (this.dom.setupSubtitle) {
+      this.dom.setupSubtitle.textContent = this.t.setupSubtitle(this.draftOpponentIds.length);
+    }
+    if (this.dom.btnSetupStart) {
+      this.dom.btnSetupStart.disabled = this.draftOpponentIds.length === 0;
+    }
+  }
+
   activate() {
     this.active = true;
     this.updateUIText();
+    if (this.selectedOpponentIds.length === 0) {
+      this.renderStats();
+      this.openSetupModal();
+      return;
+    }
     if (this.players.length === 0) {
       this.startNewGame();
     } else {
       this.render();
-      if (!this.roundOver && this.currentPlayerIdx !== 0) {
+      if (!this.roundOver && !this.turnTransitioning && this.currentPlayerIdx !== 0) {
         this.scheduleAITurn();
       }
     }
@@ -455,6 +682,8 @@ class MauMauGame {
   deactivate() {
     this.active = false;
     this.clearTimers();
+    this.turnTransitioning = false;
+    if (this.dom.setupModal) this.dom.setupModal.classList.add('hidden');
     if (this.dom.suitModal) this.dom.suitModal.classList.add('hidden');
     if (this.dom.winModal) this.dom.winModal.classList.add('hidden');
   }
@@ -464,19 +693,12 @@ class MauMauGame {
       clearTimeout(this.aiTimer);
       this.aiTimer = null;
     }
+    if (this.turnTimer) {
+      clearTimeout(this.turnTimer);
+      this.turnTimer = null;
+    }
     Object.values(this.bubbleTimers).forEach((id) => clearTimeout(id));
     this.bubbleTimers = {};
-  }
-
-  setOpponentCount(count) {
-    if (![1, 2, 3].includes(count)) return;
-    this.opponentCount = count;
-    localStorage.setItem(MAUMAU_STORAGE_KEYS.OPPONENTS, String(count));
-    if (this.dom.selectOpponents) this.dom.selectOpponents.value = String(count);
-    this.updateUIText();
-    if (this.active) {
-      this.startNewGame();
-    }
   }
 
   setLanguage(lang) {
@@ -490,14 +712,11 @@ class MauMauGame {
     this.discard.forEach(updateLabel);
     this.players.forEach((p) => {
       p.hand.forEach(updateLabel);
-      if (p.isHuman) {
-        p.name = this.t.youName;
-      } else {
-        p.name = this.t.oppNames[(p.slotIndex) % this.t.oppNames.length];
-      }
+      if (p.isHuman) p.name = this.t.youName;
     });
+    this.renderRosterGrid();
     this.updateUIText();
-    if (this.active) {
+    if (this.active && this.players.length > 0) {
       this.render();
     }
   }
@@ -528,13 +747,26 @@ class MauMauGame {
     setTxt('label-mm-rounds', t.statRounds);
     setTxt('label-mm-wins', t.statWins);
     setTxt('label-mm-cards', t.statCards);
-    if (this.dom.opponentsBadge) {
-      this.dom.opponentsBadge.textContent = t.opponentsBadge(this.opponentCount);
+
+    const names = this.getSelectedNames();
+    if (this.dom.btnOpponents) {
+      this.dom.btnOpponents.textContent = names.length > 0 ? t.opponentsBadge(names) : t.opponentsBadgeNone;
     }
     setTxt('label-setting-mm-opponents', t.settingOpponents);
-    setTxt('opt-mm-opp-1', t.optOpp(1));
-    setTxt('opt-mm-opp-2', t.optOpp(2));
-    setTxt('opt-mm-opp-3', t.optOpp(3));
+    if (this.dom.btnSettingsOpponents) {
+      this.dom.btnSettingsOpponents.textContent = t.btnSelectOpponents;
+    }
+    if (this.dom.btnChangeOpponents) {
+      this.dom.btnChangeOpponents.textContent = t.btnChangeOpponents;
+    }
+
+    setTxt('mm-setup-badge', t.setupBadge);
+    setTxt('mm-setup-title', t.setupTitle);
+    if (this.dom.setupSubtitle) {
+      this.dom.setupSubtitle.textContent = t.setupSubtitle(this.draftOpponentIds.length);
+    }
+    if (this.dom.btnSetupRandom) this.dom.btnSetupRandom.textContent = t.setupRandom;
+    if (this.dom.btnSetupStart) this.dom.btnSetupStart.textContent = t.setupStart;
 
     if (this.dom.drawLabel) this.dom.drawLabel.textContent = t.drawPile;
     if (this.dom.discardLabel) this.dom.discardLabel.textContent = t.discardPile;
@@ -553,7 +785,6 @@ class MauMauGame {
 
   buildSkatDeck() {
     const deck = [];
-    // Classic 32-card Skat deck: 7, 8, 9, 10, B/J (11), D/Q (12), K (13), A (1 -> pip layout Ace!)
     const mmRanks = [
       { rank: 7, label: '7' },
       { rank: 8, label: '8' },
@@ -591,17 +822,25 @@ class MauMauGame {
     return copy;
   }
 
-  getSeatLayout() {
-    if (this.opponentCount === 1) return ['top'];
-    if (this.opponentCount === 2) return ['left', 'right'];
+  getSeatLayout(count) {
+    if (count === 1) return ['top'];
+    if (count === 2) return ['left', 'right'];
     return ['left', 'top', 'right'];
   }
 
   startNewGame() {
+    if (this.selectedOpponentIds.length === 0) {
+      this.openSetupModal();
+      return;
+    }
+
     this.clearTimers();
     this.bubbles = {};
+    this.moveHistory = [];
+    this.lastPlayedCardId = null;
     this.roundOver = false;
     this.awaitingSuitChoice = false;
+    this.turnTransitioning = false;
     this.hasDrawnThisTurn = false;
     this.humanSaidMau = false;
     this.pendingDrawCount = 0;
@@ -613,29 +852,29 @@ class MauMauGame {
     this.deck = this.buildSkatDeck();
     this.discard = [];
 
-    const seats = this.getSeatLayout();
+    const selectedMembers = this.selectedOpponentIds.map((id) => this.getRosterMember(id)).filter(Boolean);
+    const seats = this.getSeatLayout(selectedMembers.length);
+
     this.players = [
-      { id: 'human', name: this.t.youName, isHuman: true, hand: [], seat: 'bottom', slotIndex: -1 }
+      { id: 'human', name: this.t.youName, isHuman: true, hand: [], seat: 'bottom', roster: null }
     ];
-    for (let i = 0; i < this.opponentCount; i++) {
+    selectedMembers.forEach((member, i) => {
       this.players.push({
-        id: `ai-${i}`,
-        name: this.t.oppNames[i % this.t.oppNames.length],
+        id: `ai-${member.id}`,
+        name: member.name,
         isHuman: false,
         hand: [],
         seat: seats[i],
-        slotIndex: i
+        roster: member
       });
-    }
+    });
 
-    // Deal 5 cards to each player
     for (let c = 0; c < 5; c++) {
       for (let p = 0; p < this.players.length; p++) {
         this.players[p].hand.push(this.deck.pop());
       }
     }
 
-    // Pick a non-action starter card (not 7, 8, or B/J)
     let starterIdx = this.deck.findIndex((c) => c.rank !== 7 && c.rank !== 8 && c.rank !== 11);
     if (starterIdx === -1) starterIdx = this.deck.length - 1;
     const starter = this.deck.splice(starterIdx, 1)[0];
@@ -655,18 +894,20 @@ class MauMauGame {
   canPlayCard(card) {
     const top = this.getTopDiscard();
     if (!top) return true;
-
-    // Active 7 penalty: only another 7 may be stacked
     if (this.pendingDrawCount > 0) {
       return card.rank === 7;
     }
-
-    // Classic rule: Jack (11) can be played on any non-Jack card (no Bube on Bube)
     if (card.rank === 11) {
       return top.rank !== 11;
     }
-
     return card.suit === this.activeSuit || card.rank === top.rank;
+  }
+
+  addHistoryEntry(entry) {
+    this.moveHistory.unshift(entry);
+    if (this.moveHistory.length > MAX_HISTORY_ENTRIES) {
+      this.moveHistory.length = MAX_HISTORY_ENTRIES;
+    }
   }
 
   drawOneCard() {
@@ -710,6 +951,24 @@ class MauMauGame {
     }
   }
 
+  completePlayAndAdvance(player, card, steps = 1, pendingWin = false) {
+    this.turnTransitioning = true;
+    this.lastPlayedCardId = card.id;
+    this.render();
+
+    if (this.turnTimer) clearTimeout(this.turnTimer);
+    this.turnTimer = setTimeout(() => {
+      this.turnTimer = null;
+      this.turnTransitioning = false;
+      if (!this.active || this.roundOver) return;
+      if (pendingWin) {
+        this.finishRound(player);
+      } else {
+        this.advanceTurn(steps);
+      }
+    }, CARD_PLAY_DELAY_MS);
+  }
+
   advanceTurn(steps = 1) {
     this.hasDrawnThisTurn = false;
     this.humanSaidMau = false;
@@ -721,7 +980,7 @@ class MauMauGame {
   }
 
   handleHumanMauCall() {
-    if (this.roundOver || this.awaitingSuitChoice || this.currentPlayerIdx !== 0) return;
+    if (this.roundOver || this.awaitingSuitChoice || this.turnTransitioning || this.currentPlayerIdx !== 0) return;
     const human = this.players[0];
     if (human.hand.length !== 2) return;
     this.humanSaidMau = true;
@@ -731,13 +990,14 @@ class MauMauGame {
   }
 
   handleHumanDraw() {
-    if (this.roundOver || this.awaitingSuitChoice || this.currentPlayerIdx !== 0) return;
+    if (this.roundOver || this.awaitingSuitChoice || this.turnTransitioning || this.currentPlayerIdx !== 0) return;
     const human = this.players[0];
 
     if (this.pendingDrawCount > 0) {
       const count = this.pendingDrawCount;
       this.pendingDrawCount = 0;
       this.drawMultipleCards(human, count);
+      this.addHistoryEntry({ type: 'draw', actorName: human.name, roster: null, isHuman: true, count });
       this.notify(this.t.toastPlusDraw(human.name, count));
       this.advanceTurn(1);
       return;
@@ -751,6 +1011,7 @@ class MauMauGame {
       return;
     }
 
+    this.addHistoryEntry({ type: 'draw', actorName: human.name, roster: null, isHuman: true, count: 1 });
     const drawnCard = drawn[0];
     this.hasDrawnThisTurn = true;
     if (this.canPlayCard(drawnCard)) {
@@ -758,7 +1019,7 @@ class MauMauGame {
     } else {
       this.render();
       this.aiTimer = setTimeout(() => {
-        if (this.active && !this.roundOver && this.currentPlayerIdx === 0 && this.hasDrawnThisTurn) {
+        if (this.active && !this.roundOver && !this.turnTransitioning && this.currentPlayerIdx === 0 && this.hasDrawnThisTurn) {
           this.advanceTurn(1);
         }
       }, 650);
@@ -766,16 +1027,18 @@ class MauMauGame {
   }
 
   handleHumanPass() {
-    if (this.roundOver || this.awaitingSuitChoice || this.currentPlayerIdx !== 0 || !this.hasDrawnThisTurn) return;
+    if (this.roundOver || this.awaitingSuitChoice || this.turnTransitioning || this.currentPlayerIdx !== 0 || !this.hasDrawnThisTurn) return;
     if (this.aiTimer) {
       clearTimeout(this.aiTimer);
       this.aiTimer = null;
     }
+    const human = this.players[0];
+    this.addHistoryEntry({ type: 'pass', actorName: human.name, roster: null, isHuman: true });
     this.advanceTurn(1);
   }
 
   handleHumanPlayCard(cardIndex) {
-    if (this.roundOver || this.awaitingSuitChoice || this.currentPlayerIdx !== 0) return;
+    if (this.roundOver || this.awaitingSuitChoice || this.turnTransitioning || this.currentPlayerIdx !== 0) return;
     const human = this.players[0];
     const card = human.hand[cardIndex];
     if (!card) return;
@@ -799,9 +1062,11 @@ class MauMauGame {
 
     const prevLen = human.hand.length;
     const forgotMau = prevLen === 2 && !this.humanSaidMau;
+    const calledMau = prevLen === 2 && this.humanSaidMau;
     human.hand.splice(cardIndex, 1);
     this.discard.push(card);
     this.activeSuit = card.suit;
+    this.lastPlayedCardId = card.id;
 
     if (this.host && this.host.sound) this.host.sound.playPlace();
 
@@ -810,20 +1075,40 @@ class MauMauGame {
       this.notify(this.t.toastForgotMau(human.name));
     }
 
-    // Win check (including finishing with a Jack)
+    // Win check (show final card for 1 second before opening round-over modal)
     if (human.hand.length === 0) {
-      this.finishRound(human);
+      this.addHistoryEntry({
+        type: 'play',
+        actorName: human.name,
+        roster: null,
+        isHuman: true,
+        card: { suit: card.suit, color: card.color, label: card.label, rank: card.rank },
+        calledMau
+      });
+      this.completePlayAndAdvance(human, card, 1, true);
       return;
     }
 
     if (card.rank === 11) {
       this.awaitingSuitChoice = true;
+      this.pendingJackMeta = { player: human, card, calledMau, forgotMau };
       this.render();
       if (this.dom.suitModal) this.dom.suitModal.classList.remove('hidden');
       return;
     }
 
-    this.applyCardEffectAndAdvance(human, card);
+    const { steps, entryMeta } = this.applyCardEffect(human, card);
+    this.addHistoryEntry({
+      type: 'play',
+      actorName: human.name,
+      roster: null,
+      isHuman: true,
+      card: { suit: card.suit, color: card.color, label: card.label, rank: card.rank },
+      calledMau,
+      forgotMau,
+      ...entryMeta
+    });
+    this.completePlayAndAdvance(human, card, steps, false);
   }
 
   handleHumanSuitChoice(suit) {
@@ -832,36 +1117,49 @@ class MauMauGame {
     this.activeSuit = suit;
     if (this.dom.suitModal) this.dom.suitModal.classList.add('hidden');
     if (this.host && this.host.sound) this.host.sound.playFoundation();
-    const human = this.players[0];
-    this.notify(this.t.toastWishSuit(human.name, this.t.suitNames[suit]));
-    this.advanceTurn(1);
+
+    const meta = this.pendingJackMeta || { player: this.players[0], card: this.getTopDiscard(), calledMau: false, forgotMau: false };
+    this.pendingJackMeta = null;
+
+    this.addHistoryEntry({
+      type: 'play',
+      actorName: meta.player.name,
+      roster: null,
+      isHuman: true,
+      card: { suit: meta.card.suit, color: meta.card.color, label: meta.card.label, rank: meta.card.rank },
+      wishedSuit: suit,
+      calledMau: meta.calledMau,
+      forgotMau: meta.forgotMau
+    });
+
+    this.notify(this.t.toastWishSuit(meta.player.name, this.t.suitNames[suit]));
+    this.completePlayAndAdvance(meta.player, meta.card, 1, false);
   }
 
-  applyCardEffectAndAdvance(player, card) {
+  applyCardEffect(player, card) {
     if (card.rank === 7) {
       this.pendingDrawCount += 2;
-      this.advanceTurn(1);
-    } else if (card.rank === 8) {
+      return { steps: 1, entryMeta: { penalty: this.pendingDrawCount } };
+    }
+    if (card.rank === 8) {
       const skipped = this.players[(this.currentPlayerIdx + 1) % this.players.length];
       this.showBubble(skipped.id, this.t.toastSkipped(skipped.name));
       this.notify(this.t.toastSkipped(skipped.name));
-      this.advanceTurn(2);
-    } else {
-      this.advanceTurn(1);
+      return { steps: 2, entryMeta: { skippedName: skipped.name } };
     }
+    return { steps: 1, entryMeta: {} };
   }
 
   scheduleAITurn() {
     if (this.aiTimer) clearTimeout(this.aiTimer);
-    if (!this.active || this.roundOver || this.currentPlayerIdx === 0) return;
-    this.aiTimer = setTimeout(() => this.executeAITurn(), 780 + Math.floor(Math.random() * 420));
+    if (!this.active || this.roundOver || this.turnTransitioning || this.currentPlayerIdx === 0) return;
+    this.aiTimer = setTimeout(() => this.executeAITurn(), AI_THINK_DELAY_MS);
   }
 
   chooseBestAICard(player, playable) {
-    // Prefer shedding high non-action cards or stacking 7 when needed
     const scored = playable.map((card) => {
       let score = this.getCardPenaltyPoints(card);
-      if (card.rank === 11) score -= 25; // save Jack for flexibility
+      if (card.rank === 11) score -= 25;
       if (card.rank === 7 && this.pendingDrawCount === 0) score -= 4;
       if (card.rank === 8) score += 4;
       return { card, score };
@@ -881,7 +1179,7 @@ class MauMauGame {
 
   executeAITurn() {
     this.aiTimer = null;
-    if (!this.active || this.roundOver || this.currentPlayerIdx === 0) return;
+    if (!this.active || this.roundOver || this.turnTransitioning || this.currentPlayerIdx === 0) return;
     const player = this.players[this.currentPlayerIdx];
     const playable = player.hand.filter((c) => this.canPlayCard(c));
 
@@ -890,6 +1188,7 @@ class MauMauGame {
         const count = this.pendingDrawCount;
         this.pendingDrawCount = 0;
         this.drawMultipleCards(player, count);
+        this.addHistoryEntry({ type: 'draw', actorName: player.name, roster: player.roster, isHuman: false, count });
         this.showBubble(player.id, `+${count}`);
         this.notify(this.t.toastPlusDraw(player.name, count));
         this.advanceTurn(1);
@@ -897,13 +1196,14 @@ class MauMauGame {
       }
 
       const drawn = this.drawMultipleCards(player, 1);
+      this.addHistoryEntry({ type: 'draw', actorName: player.name, roster: player.roster, isHuman: false, count: 1 });
       if (drawn.length > 0 && this.canPlayCard(drawn[0])) {
         this.render();
         this.aiTimer = setTimeout(() => {
           if (this.active && !this.roundOver && this.currentPlayerIdx === this.players.indexOf(player)) {
             this.playAICard(player, drawn[0]);
           }
-        }, 550);
+        }, 420);
         return;
       }
       this.advanceTurn(1);
@@ -925,22 +1225,34 @@ class MauMauGame {
     player.hand.splice(idx, 1);
     this.discard.push(card);
     this.activeSuit = card.suit;
+    this.lastPlayedCardId = card.id;
     if (this.host && this.host.sound) this.host.sound.playPlace();
 
+    let calledMau = false;
+    let forgotMau = false;
     if (prevLen === 2) {
-      // ~10% chance AI forgets to call Mau!
       if (Math.random() < 0.10) {
+        forgotMau = true;
         this.drawMultipleCards(player, 2);
         this.showBubble(player.id, 'Mau? +2!');
         this.notify(this.t.toastForgotMau(player.name));
       } else {
+        calledMau = true;
         this.showBubble(player.id, 'Mau!');
         this.notify(this.t.toastCalledMau(player.name));
       }
     }
 
     if (player.hand.length === 0) {
-      this.finishRound(player);
+      this.addHistoryEntry({
+        type: 'play',
+        actorName: player.name,
+        roster: player.roster,
+        isHuman: false,
+        card: { suit: card.suit, color: card.color, label: card.label, rank: card.rank },
+        calledMau
+      });
+      this.completePlayAndAdvance(player, card, 1, true);
       return;
     }
 
@@ -949,18 +1261,39 @@ class MauMauGame {
       this.activeSuit = suit;
       this.showBubble(player.id, this.t.suitNames[suit]);
       this.notify(this.t.toastWishSuit(player.name, this.t.suitNames[suit]));
-      this.advanceTurn(1);
+      this.addHistoryEntry({
+        type: 'play',
+        actorName: player.name,
+        roster: player.roster,
+        isHuman: false,
+        card: { suit: card.suit, color: card.color, label: card.label, rank: card.rank },
+        wishedSuit: suit,
+        calledMau,
+        forgotMau
+      });
+      this.completePlayAndAdvance(player, card, 1, false);
       return;
     }
 
-    this.applyCardEffectAndAdvance(player, card);
+    const { steps, entryMeta } = this.applyCardEffect(player, card);
+    this.addHistoryEntry({
+      type: 'play',
+      actorName: player.name,
+      roster: player.roster,
+      isHuman: false,
+      card: { suit: card.suit, color: card.color, label: card.label, rank: card.rank },
+      calledMau,
+      forgotMau,
+      ...entryMeta
+    });
+    this.completePlayAndAdvance(player, card, steps, false);
   }
 
   getCardPenaltyPoints(card) {
-    if (card.rank === 1) return 11; // Ace
-    if (card.rank === 11) return 20; // Jack / Bube
+    if (card.rank === 1) return 11;
+    if (card.rank === 11) return 20;
     if (card.rank === 12 || card.rank === 13 || card.rank === 10) return 10;
-    return card.rank; // 7, 8, 9
+    return card.rank;
   }
 
   getHandPenaltyPoints(player) {
@@ -969,6 +1302,7 @@ class MauMauGame {
 
   finishRound(winner) {
     this.roundOver = true;
+    this.turnTransitioning = false;
     this.clearTimers();
 
     this.roundsPlayed++;
@@ -994,7 +1328,10 @@ class MauMauGame {
       this.dom.winStandings.innerHTML = sorted.map((p) => {
         const pts = this.getHandPenaltyPoints(p);
         const status = p === winner ? t.standingWinner : `${t.standingCards(p.hand.length)} · ${t.standingPts(pts)}`;
-        return `<div><strong>${escapeHtml(p.name)}:</strong> <span>${escapeHtml(status)}</span></div>`;
+        const avatarHtml = p.roster
+          ? `<img class="mm-avatar-xs" src="${this.getAvatarSrc(p.roster)}" alt="${escapeHtml(p.name)}">`
+          : '';
+        return `<div class="mm-standing-row"><span class="mm-standing-who">${avatarHtml}<strong>${escapeHtml(p.name)}:</strong></span> <span>${escapeHtml(status)}</span></div>`;
       }).join('');
     }
 
@@ -1037,6 +1374,7 @@ class MauMauGame {
     this.renderStats();
     this.renderOpponents();
     this.renderCenter();
+    this.renderHistory();
     this.renderControls();
     this.renderHand();
   }
@@ -1044,8 +1382,8 @@ class MauMauGame {
   renderStats() {
     if (this.dom.roundsVal) this.dom.roundsVal.textContent = String(this.roundsPlayed);
     if (this.dom.winsVal) this.dom.winsVal.textContent = String(this.winsCount);
-    if (this.dom.cardsVal && this.players[0]) {
-      this.dom.cardsVal.textContent = String(this.players[0].hand.length);
+    if (this.dom.cardsVal) {
+      this.dom.cardsVal.textContent = this.players[0] ? String(this.players[0].hand.length) : '0';
     }
   }
 
@@ -1080,7 +1418,10 @@ class MauMauGame {
 
       const badge = document.createElement('div');
       badge.className = 'mm-opp-badge';
-      badge.innerHTML = `<span class="mm-opp-name">${escapeHtml(p.name)}</span><span class="mm-opp-count">${cardCount}</span>`;
+      const avatarHtml = p.roster
+        ? `<img class="mm-avatar-sm" src="${this.getAvatarSrc(p.roster)}" alt="${escapeHtml(p.name)}">`
+        : '';
+      badge.innerHTML = `${avatarHtml}<span class="mm-opp-name">${escapeHtml(p.name)}</span><span class="mm-opp-count">${cardCount}</span>`;
       wrap.appendChild(badge);
 
       const fan = document.createElement('div');
@@ -1117,19 +1458,36 @@ class MauMauGame {
       this.dom.drawCount.textContent = String(this.deck.length);
     }
     if (this.dom.drawPile) {
-      const canHumanDraw = !this.roundOver && !this.awaitingSuitChoice && this.currentPlayerIdx === 0 && (this.pendingDrawCount > 0 || !this.hasDrawnThisTurn);
+      const canHumanDraw = !this.roundOver && !this.awaitingSuitChoice && !this.turnTransitioning &&
+        this.currentPlayerIdx === 0 && (this.pendingDrawCount > 0 || !this.hasDrawnThisTurn);
       this.dom.drawPile.classList.toggle('is-active-draw', canHumanDraw);
       this.dom.drawPile.classList.toggle('is-penalty', canHumanDraw && this.pendingDrawCount > 0);
       this.dom.drawPile.disabled = !canHumanDraw;
     }
 
+    // Fanned discard pile showing up to last 4 cards for instant visual history
     if (this.dom.discardPile) {
       this.dom.discardPile.innerHTML = '';
-      const top = this.getTopDiscard();
-      if (top) {
-        const cardEl = this.createCardElement(top, 'mm-pile-card');
+      const recent = this.discard.slice(-4);
+      const fanPresets = [
+        { rot: -11, x: -16, y: 2 },
+        { rot: 8,   x: -9,  y: -2 },
+        { rot: -5,  x: -4,  y: 1 }
+      ];
+      recent.forEach((card, idx) => {
+        const isTop = idx === recent.length - 1;
+        const extra = isTop
+          ? `mm-pile-card${this.lastPlayedCardId === card.id ? ' mm-just-played' : ''}`
+          : 'mm-pile-card mm-discard-prev-card';
+        const cardEl = this.createCardElement(card, extra);
+        cardEl.style.zIndex = String(idx + 1);
+        if (!isTop) {
+          const offsetIdx = Math.max(0, fanPresets.length - (recent.length - 1 - idx));
+          const p = fanPresets[offsetIdx] || { rot: -4, x: -6, y: 0 };
+          cardEl.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rot}deg)`;
+        }
         this.dom.discardPile.appendChild(cardEl);
-      }
+      });
     }
 
     if (this.dom.activeSuitBadge) {
@@ -1151,7 +1509,7 @@ class MauMauGame {
       const cur = this.players[this.currentPlayerIdx];
       let msg = '';
       let isHumanTurn = false;
-      if (cur && cur.isHuman && !this.roundOver) {
+      if (cur && cur.isHuman && !this.roundOver && !this.turnTransitioning) {
         isHumanTurn = true;
         if (this.pendingDrawCount > 0) {
           msg = this.t.yourTurnPenalty(this.pendingDrawCount);
@@ -1168,10 +1526,49 @@ class MauMauGame {
     }
   }
 
+  renderHistory() {
+    if (!this.dom.historyStrip) return;
+    const items = this.moveHistory.slice(0, VISIBLE_HISTORY_ENTRIES);
+    if (items.length === 0) {
+      this.dom.historyStrip.innerHTML = '';
+      this.dom.historyStrip.classList.add('is-empty');
+      return;
+    }
+    this.dom.historyStrip.classList.remove('is-empty');
+
+    const suitSymbols = { clubs: '♣', spades: '♠', hearts: '♥', diamonds: '♦' };
+    this.dom.historyStrip.innerHTML = items.map((entry, idx) => {
+      const avatarHtml = entry.roster
+        ? `<img class="mm-avatar-xs" src="${this.getAvatarSrc(entry.roster)}" alt="${escapeHtml(entry.actorName)}">`
+        : `<span class="mm-avatar-you">${escapeHtml(entry.actorName.charAt(0))}</span>`;
+
+      let actionHtml = '';
+      let colorClass = 'is-action';
+      if (entry.type === 'play' && entry.card) {
+        colorClass = entry.card.color === 'red' ? 'is-red' : 'is-black';
+        const sym = suitSymbols[entry.card.suit] || '';
+        const extras = [];
+        if (entry.wishedSuit) extras.push(`→${suitSymbols[entry.wishedSuit] || ''}`);
+        if (entry.penalty) extras.push(`+${entry.penalty}`);
+        if (entry.skippedName) extras.push('⛔');
+        if (entry.calledMau) extras.push('Mau!');
+        if (entry.forgotMau) extras.push('+2!');
+        const extraTxt = extras.length ? ` <em class="mm-hist-extra">${escapeHtml(extras.join(' '))}</em>` : '';
+        actionHtml = `<span class="mm-hist-card ${colorClass}">${escapeHtml(entry.card.label)}${sym}</span>${extraTxt}`;
+      } else if (entry.type === 'draw') {
+        actionHtml = `<span class="mm-hist-card is-action">${escapeHtml(this.t.historyDrew(entry.count || 1))}</span>`;
+      } else {
+        actionHtml = `<span class="mm-hist-card is-action">${escapeHtml(this.t.historyPass)}</span>`;
+      }
+
+      return `<div class="mm-history-pill${idx === 0 ? ' is-latest' : ''}">${avatarHtml}<span class="mm-hist-name">${escapeHtml(entry.actorName)}</span>${actionHtml}</div>`;
+    }).join('');
+  }
+
   renderControls() {
     const human = this.players[0];
     if (!human) return;
-    const isHumanTurn = !this.roundOver && !this.awaitingSuitChoice && this.currentPlayerIdx === 0;
+    const isHumanTurn = !this.roundOver && !this.awaitingSuitChoice && !this.turnTransitioning && this.currentPlayerIdx === 0;
 
     if (this.dom.btnDraw) {
       const showDraw = isHumanTurn && (this.pendingDrawCount > 0 || !this.hasDrawnThisTurn);
@@ -1199,7 +1596,7 @@ class MauMauGame {
     const human = this.players[0];
     if (!human || human.hand.length === 0) return;
 
-    const isHumanTurn = !this.roundOver && !this.awaitingSuitChoice && this.currentPlayerIdx === 0;
+    const isHumanTurn = !this.roundOver && !this.awaitingSuitChoice && !this.turnTransitioning && this.currentPlayerIdx === 0;
     const count = human.hand.length;
     const containerW = this.dom.hand.clientWidth || Math.min(window.innerWidth - 24, 960);
     const isMobile = window.innerWidth <= 600;

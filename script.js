@@ -2437,6 +2437,17 @@ class SolitaireGame {
         if (this.dom.settingsModal && !this.dom.settingsModal.classList.contains('hidden')) {
           this.closeSettingsModal();
         }
+        if (window.mauMauApp && window.mauMauApp.dom) {
+          if (window.mauMauApp.dom.setupModal &&
+              !window.mauMauApp.dom.setupModal.classList.contains('hidden') &&
+              window.mauMauApp.players.length > 0) {
+            window.mauMauApp.closeSetupModal();
+          }
+          if (window.mauMauApp.dom.winModal &&
+              !window.mauMauApp.dom.winModal.classList.contains('hidden')) {
+            window.mauMauApp.dom.winModal.classList.add('hidden');
+          }
+        }
       }
     });
 
