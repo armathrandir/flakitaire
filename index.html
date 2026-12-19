@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <link rel="preload" as="image" href="cards/back.webp" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="cards/clubs_11.webp" type="image/webp">
   <link rel="preload" as="image" href="cards/clubs_12.webp" type="image/webp">
@@ -200,11 +200,13 @@
 
           <div id="mm-active-suit-badge" class="mm-active-suit-badge hidden"></div>
           <div id="mm-turn-banner" class="mm-turn-banner">Du bist dran!</div>
-          <div id="mm-history-strip" class="mm-history-strip" aria-label="Spielverlauf"></div>
         </div>
 
         <div id="mm-opp-right" class="mm-opp-zone mm-opp-side"></div>
       </div>
+
+      <!-- Visual Move History Strip (full width, never pushes side opponents) -->
+      <div id="mm-history-strip" class="mm-history-strip" aria-label="Spielverlauf"></div>
 
       <!-- Player Hand Area -->
       <section class="mm-player-area">
@@ -646,7 +648,7 @@
   <canvas id="fireworks-canvas"></canvas>
 
   <script src="script.js?v=9"></script>
-  <script src="maumau.js?v=10"></script>
+  <script src="maumau.js?v=12"></script>
   <script src="hearts.js?v=1"></script>
 </body>
 </html>

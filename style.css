@@ -1974,7 +1974,7 @@ body:not([data-game="hearts"]) .hearts-only {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 3.2vw, 38px);
+  gap: clamp(22px, 3.2vw, 38px);
 }
 
 .mm-pile-wrap {
@@ -2231,8 +2231,16 @@ body:not([data-game="hearts"]) .hearts-only {
   }
 
   .mm-opp-badge {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     gap: 4px;
+    max-width: 100%;
+  }
+
+  .mm-opp-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 56px;
   }
 
   .mm-opp-count {
@@ -2247,18 +2255,24 @@ body:not([data-game="hearts"]) .hearts-only {
     gap: 4px;
   }
 
+  .mm-center-arena {
+    max-width: calc(var(--mm-card-w, 68px) * 2 + 26px);
+  }
+
   .mm-piles-row {
-    gap: 14px;
+    gap: 18px;
   }
 
   .mm-turn-banner {
     font-size: 0.74rem;
     padding: 4px 10px;
+    max-width: 100%;
   }
 
   .mm-active-suit-badge {
     font-size: 0.7rem;
     padding: 3px 8px;
+    max-width: 100%;
   }
 
   .mm-hand-fan {
@@ -2461,7 +2475,9 @@ body:not([data-game="hearts"]) .hearts-only {
   flex-wrap: wrap;
   gap: 6px;
   min-height: 28px;
+  width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
   padding: 2px 4px;
 }
 

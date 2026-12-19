@@ -1805,13 +1805,13 @@ class MauMauGame {
 
     let cardW;
     if (isMobile) {
-      // 4 cards across (left + draw + discard + right) plus gaps/padding, and ~3.2 card heights vertically
-      const maxByW = Math.floor((vw - 72) / 4);
-      const maxByH = Math.floor(((feltH - 180) / 3.15) * (5 / 7));
-      cardW = Math.max(52, Math.min(72, maxByW, maxByH));
+      // 4 cards across (left + draw + discard + right) plus gaps/padding, leaving room for full-width history strip
+      const maxByW = Math.floor((vw - 76) / 4);
+      const maxByH = Math.floor(((feltH - 215) / 3.1) * (5 / 7));
+      cardW = Math.max(52, Math.min(70, maxByW, maxByH));
     } else {
       const maxByW = Math.floor((vw - 320) / 5.2);
-      const maxByH = Math.floor(((feltH - 190) / 2.95) * (5 / 7));
+      const maxByH = Math.floor(((feltH - 285) / 3.0) * (5 / 7));
       cardW = Math.max(66, Math.min(104, maxByW, maxByH));
     }
     const cardH = Math.round(cardW * 7 / 5);
@@ -1987,11 +1987,18 @@ class MauMauGame {
       this.animateTopDiscard = false;
       this.dom.discardPile.innerHTML = '';
       const recent = this.discard.slice(-4);
-      const fanPresets = [
-        { rot: -11, x: -16, y: 2 },
-        { rot: 8,   x: -9,  y: -2 },
-        { rot: -5,  x: -4,  y: 1 }
-      ];
+      const isMobile = (this.cardDims && this.cardDims.isMobile) || window.innerWidth <= 600;
+      const fanPresets = isMobile
+        ? [
+            { rot: -7, x: -8, y: 1 },
+            { rot: 5,  x: -5, y: -1 },
+            { rot: -3, x: -2, y: 1 }
+          ]
+        : [
+            { rot: -10, x: -14, y: 2 },
+            { rot: 7,   x: -8,  y: -2 },
+            { rot: -4,  x: -4,  y: 1 }
+          ];
       let topCardEl = null;
       recent.forEach((card, idx) => {
         const isTop = idx === recent.length - 1;
