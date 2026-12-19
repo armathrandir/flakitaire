@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <link rel="preload" as="image" href="cards/back.webp" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="cards/clubs_11.webp" type="image/webp">
   <link rel="preload" as="image" href="cards/clubs_12.webp" type="image/webp">
@@ -49,11 +49,20 @@
               </span>
               <span class="game-switcher-check" aria-hidden="true">✓</span>
             </button>
+            <button type="button" class="game-switcher-item" data-game="hearts" role="menuitem">
+              <span class="game-switcher-icon" aria-hidden="true">♥️</span>
+              <span class="game-switcher-text">
+                <span class="game-switcher-name" id="switcher-name-hearts">Hearts</span>
+                <span class="game-switcher-desc" id="switcher-desc-hearts">Klassisches Windows-Kartenspiel (52 Karten)</span>
+              </span>
+              <span class="game-switcher-check" aria-hidden="true">✓</span>
+            </button>
           </div>
         </div>
         <span id="badge-edition" class="badge" title="Spezielle Schnaps-Edition">🥃 Schnaps Edition</span>
         <span id="deal-badge" class="badge solitaire-only" title="Klassische, unmodifizierte Kartenzufallsmischung">🎲 Zufällig</span>
         <button type="button" id="btn-mm-opponents" class="badge badge-btn maumau-only" title="Gegner wählen">👥 Gegner wählen</button>
+        <button type="button" id="btn-hearts-opponents" class="badge badge-btn hearts-only" title="Gegner wählen">👥 Gegner wählen</button>
       </div>
 
       <!-- Solitaire Stats display -->
@@ -85,6 +94,22 @@
         <div class="stat-box">
           <span id="label-mm-cards" class="stat-label">KARTEN</span>
           <span id="mm-cards-val" class="stat-value">5</span>
+        </div>
+      </div>
+
+      <!-- Hearts Stats display -->
+      <div class="stats-group hearts-only">
+        <div class="stat-box">
+          <span id="label-ht-round" class="stat-label">RUNDE</span>
+          <span id="ht-round-val" class="stat-value">1</span>
+        </div>
+        <div class="stat-box">
+          <span id="label-ht-score" class="stat-label">PUNKTE</span>
+          <span id="ht-score-val" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span id="label-ht-trick" class="stat-label">STICH</span>
+          <span id="ht-trick-val" class="stat-value">1/13</span>
         </div>
       </div>
 
@@ -192,6 +217,40 @@
       </section>
     </main>
 
+    <!-- Hearts Playing Field -->
+    <main id="hearts-felt" class="hearts-felt hearts-only" aria-label="Hearts Spielfeld">
+      <!-- Top Opponent -->
+      <div id="ht-opp-top" class="mm-opp-zone mm-opp-top"></div>
+
+      <!-- Middle Row: Left Opponent, Center Trick Cross, Right Opponent -->
+      <div class="ht-middle-row">
+        <div id="ht-opp-left" class="mm-opp-zone mm-opp-side"></div>
+
+        <div id="ht-center" class="ht-center-arena">
+          <div id="ht-trick-arena" class="ht-trick-cross" aria-label="Aktueller Stich">
+            <div id="ht-trick-top" class="ht-trick-slot ht-slot-top"></div>
+            <div id="ht-trick-left" class="ht-trick-slot ht-slot-left"></div>
+            <div id="ht-trick-right" class="ht-trick-slot ht-slot-right"></div>
+            <div id="ht-trick-bottom" class="ht-trick-slot ht-slot-bottom"></div>
+          </div>
+
+          <div id="ht-broken-badge" class="ht-broken-badge hidden">💔 Herz gebrochen</div>
+          <div id="ht-turn-banner" class="mm-turn-banner">Wähle 3 Karten zum Weitergeben</div>
+          <div id="ht-last-trick" class="ht-last-trick is-empty" aria-label="Letzter Stich"></div>
+        </div>
+
+        <div id="ht-opp-right" class="mm-opp-zone mm-opp-side"></div>
+      </div>
+
+      <!-- Player Hand Area -->
+      <section class="ht-player-area">
+        <div id="ht-player-controls" class="mm-player-controls">
+          <button type="button" id="btn-ht-pass-confirm" class="btn btn-gold hidden" disabled>3 Karten weitergeben (0/3)</button>
+        </div>
+        <div id="ht-player-hand" class="ht-hand-fan" aria-label="Deine Hearts-Karten"></div>
+      </section>
+    </main>
+
     <!-- Notification Toast / In-Game Assistant (Anchored below cards, zero layout shift) -->
     <div id="game-toast" class="toast hidden"></div>
 
@@ -213,6 +272,9 @@
       </div>
       <div id="maumau-legend" class="schnaps-legend maumau-only">
         <span id="mm-legend-text">🂡 <strong>Mau Mau (32 Karten):</strong> <strong>7</strong> = +2 ziehen &middot; <strong>8</strong> = Aussetzen &middot; <strong>B</strong> = Farbe wünschen &middot; Bei vorletzter Karte <strong>Mau!</strong> rufen</span>
+      </div>
+      <div id="hearts-legend" class="schnaps-legend hearts-only">
+        <span id="ht-legend-text">♥️ <strong>Hearts (52 Karten):</strong> <strong>♥</strong> = 1 Pkt. &middot; <strong>D♠</strong> = 13 Pkt. &middot; <strong>2♣</strong> beginnt &middot; Durchmarsch (alle 26) = 0 für dich, +26 für alle anderen &middot; Bis 100 Pkt.</span>
       </div>
     </footer>
   </div>
@@ -330,6 +392,11 @@
           <div class="setting-item maumau-only">
             <label class="setting-item-label" id="label-setting-mm-opponents">Gegner (Mau Mau):</label>
             <button type="button" id="btn-settings-mm-opponents" class="btn btn-secondary modal-select">👥 Gegner auswählen…</button>
+          </div>
+
+          <div class="setting-item hearts-only">
+            <label class="setting-item-label" id="label-setting-ht-opponents">Gegner (Hearts):</label>
+            <button type="button" id="btn-settings-ht-opponents" class="btn btn-secondary modal-select">👥 Gegner auswählen…</button>
           </div>
 
           <div class="setting-item">
@@ -492,13 +559,49 @@
     </div>
   </div>
 
+  <!-- Hearts Opponent Selection Modal -->
+  <div id="hearts-setup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ht-setup-title">
+    <div class="modal-card mm-roster-modal-card">
+      <div class="modal-header-row">
+        <div>
+          <div id="ht-setup-badge" class="modal-badge">HEARTS</div>
+          <h2 id="ht-setup-title">Gegner auswählen</h2>
+          <p id="ht-setup-subtitle" class="mm-setup-subtitle">Wähle genau 3 Gegner (0/3 gewählt)</p>
+        </div>
+        <button type="button" id="btn-ht-setup-x" class="modal-close-icon hidden" title="Schließen" aria-label="Schließen">&times;</button>
+      </div>
+
+      <div id="ht-roster-grid" class="mm-roster-grid" role="group" aria-label="Verfügbare Gegner"></div>
+
+      <div class="modal-actions mm-setup-actions">
+        <button type="button" id="btn-ht-setup-random" class="btn btn-secondary">🎲 Zufällig</button>
+        <button type="button" id="btn-ht-setup-start" class="btn btn-primary btn-large" disabled>Spiel starten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hearts Round / Match Summary Modal -->
+  <div id="hearts-round-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ht-round-title">
+    <div class="modal-card ht-round-modal-card">
+      <div id="ht-round-badge" class="modal-badge">RUNDE BEENDET</div>
+      <h2 id="ht-round-title">Rundenwertung</h2>
+      <p id="ht-round-desc">Punkte wurden zusammengezählt.</p>
+      <div id="ht-round-table" class="ht-score-table"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-ht-change-opponents" class="btn btn-secondary btn-large">Gegner ändern</button>
+        <button type="button" id="btn-ht-next-round" class="btn btn-primary btn-large">Nächste Runde</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Background Music Audio Element (Authentic Irish Folk Playlist - 4 Tracks) -->
   <audio id="bg-music" src="music/irish_folk_1.mp3" preload="none"></audio>
 
   <!-- Canvas for celebration fireworks / confetti -->
   <canvas id="fireworks-canvas"></canvas>
 
-  <script src="script.js?v=8"></script>
-  <script src="maumau.js?v=2"></script>
+  <script src="script.js?v=9"></script>
+  <script src="maumau.js?v=3"></script>
+  <script src="hearts.js?v=1"></script>
 </body>
 </html>

@@ -1689,11 +1689,15 @@ body.is-pointer-dragging * {
    Game Mode Visibility & Title Game Switcher Dropdown
    ========================================================================== */
 
-body[data-game="maumau"] .solitaire-only {
+body:not([data-game="solitaire"]) .solitaire-only {
   display: none !important;
 }
 
-body[data-game="solitaire"] .maumau-only {
+body:not([data-game="maumau"]) .maumau-only {
+  display: none !important;
+}
+
+body:not([data-game="hearts"]) .hearts-only {
   display: none !important;
 }
 
@@ -2533,8 +2537,304 @@ body[data-game="solitaire"] .maumau-only {
     padding: 2px 6px 2px 3px;
   }
 
-  .mm-hist-card {
+  .hist-card {
     font-size: 0.64rem;
     padding: 1px 4px;
+  }
+}
+
+/* ==========================================================================
+   Classic Windows Hearts Table Layout & Controls
+   ========================================================================== */
+
+.hearts-felt {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(6px, 1.4vh, 14px);
+  padding: 4px 6px 6px;
+}
+
+.ht-middle-row {
+  display: grid;
+  grid-template-columns: minmax(136px, 1fr) minmax(240px, auto) minmax(136px, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2vw, 24px);
+  width: 100%;
+}
+
+.ht-center-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ht-trick-cross {
+  position: relative;
+  width: 280px;
+  height: 232px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1.5px dashed rgba(255, 218, 160, 0.28);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.ht-trick-slot {
+  position: absolute;
+  width: 72px;
+  aspect-ratio: 5 / 7;
+  transform: translate(-50%, -50%);
+}
+
+.ht-slot-top    { top: 24%; left: 50%; }
+.ht-slot-left   { top: 50%; left: 19%; }
+.ht-slot-right  { top: 50%; left: 81%; }
+.ht-slot-bottom { top: 76%; left: 50%; }
+
+.ht-trick-card {
+  width: 100% !important;
+  height: 100% !important;
+  top: 0;
+  left: 0;
+  cursor: default;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.52);
+}
+
+.ht-trick-card.is-trick-winner {
+  outline: 3px solid var(--accent-gold);
+  box-shadow: 0 0 20px rgba(255, 202, 40, 0.85), 0 8px 20px rgba(0, 0, 0, 0.65);
+  z-index: 15 !important;
+}
+
+.ht-broken-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(183, 28, 28, 0.9);
+  border: 1px solid #ff8a80;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.ht-last-trick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ht-last-trick.is-empty {
+  display: none;
+}
+
+.ht-last-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase;
+  margin-right: 2px;
+}
+
+.ht-last-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.7rem;
+}
+
+.ht-last-pill.is-winner {
+  border-color: var(--accent-gold);
+  background: rgba(255, 202, 40, 0.18);
+}
+
+.ht-opp-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(183, 28, 28, 0.38);
+  border: 1px solid rgba(255, 138, 128, 0.55);
+  color: #ffcdd2;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.ht-opp-round-pts {
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+}
+
+.ht-player-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.ht-hand-fan {
+  position: relative;
+  width: 100%;
+  height: clamp(104px, 19vh, 160px);
+  overflow: visible;
+}
+
+.ht-hand-card {
+  position: absolute;
+  bottom: 0;
+  top: auto !important;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, outline 0.15s ease;
+}
+
+.ht-hand-card.is-playable {
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(255, 202, 40, 0.45);
+}
+
+.ht-hand-card.is-playable:hover {
+  transform: translateY(-13px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 202, 40, 0.7);
+  z-index: 40 !important;
+}
+
+.ht-hand-card.is-unplayable {
+  filter: brightness(0.84) saturate(0.88);
+  cursor: default;
+}
+
+.ht-hand-card.is-pass-selected {
+  transform: translateY(-18px) !important;
+  outline: 3px solid var(--accent-gold);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 202, 40, 0.85);
+}
+
+.ht-hand-card.is-received {
+  outline: 2.5px solid #69f0ae;
+  box-shadow: 0 0 16px rgba(105, 240, 174, 0.75);
+}
+
+/* Hearts Round / Match Score Table */
+.ht-round-modal-card {
+  max-width: 500px;
+}
+
+.ht-score-table {
+  margin: 14px 0 18px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.ht-score-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.ht-score-table th,
+.ht-score-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ht-score-table th {
+  color: var(--accent-gold);
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+}
+
+.ht-score-table td.num,
+.ht-score-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ht-score-table tr.is-moon td {
+  color: #69f0ae;
+  font-weight: 800;
+}
+
+.ht-score-table tr.is-leader td {
+  background: rgba(255, 202, 40, 0.12);
+}
+
+@media (max-width: 600px) {
+  .hearts-felt {
+    gap: 5px;
+    padding: 3px 2px 4px;
+  }
+
+  .ht-middle-row {
+    grid-template-columns: minmax(76px, 1fr) auto minmax(76px, 1fr);
+    gap: 3px;
+  }
+
+  .ht-trick-cross {
+    width: 196px;
+    height: 170px;
+    border-radius: 14px;
+  }
+
+  .ht-trick-slot {
+    width: 52px;
+  }
+
+  .ht-slot-top    { top: 24%; left: 50%; }
+  .ht-slot-left   { top: 50%; left: 18%; }
+  .ht-slot-right  { top: 50%; left: 82%; }
+  .ht-slot-bottom { top: 76%; left: 50%; }
+
+  .ht-last-trick {
+    padding: 2px 5px;
+    gap: 3px;
+  }
+
+  .ht-last-pill {
+    font-size: 0.62rem;
+    padding: 1px 4px 1px 2px;
+  }
+
+  .ht-opp-score {
+    min-width: 20px;
+    height: 17px;
+    font-size: 0.62rem;
+    padding: 0 4px;
+  }
+
+  .ht-hand-fan {
+    height: 108px;
+  }
+
+  .ht-hand-card.is-playable:hover {
+    transform: translateY(-6px);
+  }
+
+  .ht-hand-card.is-pass-selected {
+    transform: translateY(-12px) !important;
   }
 }
