@@ -11,6 +11,8 @@ const MAUMAU_STORAGE_KEYS = {
   SELECTED_OPPONENTS: 'flakitaire_mm_selected_opponents',
   ROUNDS: 'flakitaire_mm_rounds',
   WINS: 'flakitaire_mm_wins',
+  XTREME_ROUNDS: 'flakitaire_mmx_rounds',
+  XTREME_WINS: 'flakitaire_mmx_wins',
   RULES: 'flakitaire_mm_rules'
 };
 
@@ -83,6 +85,15 @@ const MAUMAU_I18N = {
     activeSuitLabel: (suit) => `Gewünscht: ${suit}`,
     penaltyBadge: (n) => `+${n} Strafkarten aktiv`,
     legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 Karten):</strong> <strong>7</strong> = +2 ziehen &middot; <strong>${skipLbl}</strong> = Aussetzen &middot; <strong>B</strong> = Farbe wünschen${nineRev ? ' &middot; <strong>9</strong> = Richtungswechsel' : ''} &middot; Bei vorletzter Karte <strong>Mau!</strong> rufen`,
+    pageTitleXtreme: 'Mau Mau Xtreme - Schnaps Edition',
+    titleXtreme: 'Mau Mau Xtreme',
+    switcherMauMauXtremeName: 'Mau Mau Xtreme',
+    switcherMauMauXtremeDesc: 'Pokerblatt (52 Karten) · 2=+2, 7=+7',
+    setupBadgeXtreme: 'MAU MAU XTREME',
+    yourTurnPenaltyTwoOrSeven: (n) => `2/7 legen oder +${n} ziehen!`,
+    toastMustCounterTwoOrSeven: (n) => `Lege eine 2 oder 7 – oder ziehe ${n} Karten!`,
+    toastNoTwoOnSeven: (n) => `Auf eine 7 darf keine 2 gelegt werden! Lege eine 7 oder ziehe ${n} Karten.`,
+    legendHtmlXtreme: (skipLbl, nineRev) => `🔥 <strong>Mau Mau Xtreme (52 Karten):</strong> <strong>2</strong> = +2 &middot; <strong>7</strong> = +7 (7 auf 2, nicht umgekehrt) &middot; <strong>${skipLbl}</strong> = Aussetzen &middot; <strong>B</strong> = Farbe wünschen${nineRev ? ' &middot; <strong>9</strong> = Richtungswechsel' : ''} &middot; Bei vorletzter Karte <strong>Mau!</strong> rufen`,
     rulesSectionTitle: 'Mau Mau Regeln',
     ruleSkipCard: 'Aussetzen-Karte:',
     ruleSkipAce: 'Ass (A)',
@@ -157,6 +168,15 @@ const MAUMAU_I18N = {
     activeSuitLabel: (suit) => `Suit: ${suit}`,
     penaltyBadge: (n) => `+${n} draw penalty active`,
     legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 cards):</strong> <strong>7</strong> = draw +2 &middot; <strong>${skipLbl}</strong> = skip &middot; <strong>J</strong> = choose suit${nineRev ? ' &middot; <strong>9</strong> = reverse' : ''} &middot; Call <strong>Mau!</strong> on last 2 cards`,
+    pageTitleXtreme: 'Mau Mau Xtreme - Schnaps Edition',
+    titleXtreme: 'Mau Mau Xtreme',
+    switcherMauMauXtremeName: 'Mau Mau Xtreme',
+    switcherMauMauXtremeDesc: 'Poker deck (52 cards) · 2=+2, 7=+7',
+    setupBadgeXtreme: 'MAU MAU XTREME',
+    yourTurnPenaltyTwoOrSeven: (n) => `Play 2/7 or draw +${n}!`,
+    toastMustCounterTwoOrSeven: (n) => `Play a 2 or 7 – or draw ${n} cards!`,
+    toastNoTwoOnSeven: (n) => `You cannot play a 2 on a 7! Play a 7 or draw ${n} cards.`,
+    legendHtmlXtreme: (skipLbl, nineRev) => `🔥 <strong>Mau Mau Xtreme (52 cards):</strong> <strong>2</strong> = +2 &middot; <strong>7</strong> = +7 (7 on 2, not vice versa) &middot; <strong>${skipLbl}</strong> = skip &middot; <strong>J</strong> = choose suit${nineRev ? ' &middot; <strong>9</strong> = reverse' : ''} &middot; Call <strong>Mau!</strong> on last 2 cards`,
     rulesSectionTitle: 'Mau Mau Rules',
     ruleSkipCard: 'Skip card:',
     ruleSkipAce: 'Ace (A)',
@@ -231,6 +251,15 @@ const MAUMAU_I18N = {
     activeSuitLabel: (suit) => `Palo: ${suit}`,
     penaltyBadge: (n) => `+${n} penalización activa`,
     legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 cartas):</strong> <strong>7</strong> = +2 &middot; <strong>${skipLbl}</strong> = saltar &middot; <strong>J</strong> = elegir palo${nineRev ? ' &middot; <strong>9</strong> = cambio de sentido' : ''} &middot; Di <strong>¡Mau!</strong> con 2 cartas`,
+    pageTitleXtreme: 'Mau Mau Xtreme - Schnaps Edition',
+    titleXtreme: 'Mau Mau Xtreme',
+    switcherMauMauXtremeName: 'Mau Mau Xtreme',
+    switcherMauMauXtremeDesc: 'Baraja póker (52) · 2=+2, 7=+7',
+    setupBadgeXtreme: 'MAU MAU XTREME',
+    yourTurnPenaltyTwoOrSeven: (n) => `¡Pon 2/7 o roba +${n}!`,
+    toastMustCounterTwoOrSeven: (n) => `¡Pon un 2 o un 7 – o roba ${n} cartas!`,
+    toastNoTwoOnSeven: (n) => `¡No se puede poner un 2 sobre un 7! Pon un 7 o roba ${n}.`,
+    legendHtmlXtreme: (skipLbl, nineRev) => `🔥 <strong>Mau Mau Xtreme (52 cartas):</strong> <strong>2</strong> = +2 &middot; <strong>7</strong> = +7 (7 sobre 2, no al revés) &middot; <strong>${skipLbl}</strong> = saltar &middot; <strong>J</strong> = elegir palo${nineRev ? ' &middot; <strong>9</strong> = cambio de sentido' : ''} &middot; Di <strong>¡Mau!</strong> con 2 cartas`,
     rulesSectionTitle: 'Reglas de Mau Mau',
     ruleSkipCard: 'Carta para saltar:',
     ruleSkipAce: 'As (A)',
@@ -305,6 +334,15 @@ const MAUMAU_I18N = {
     activeSuitLabel: (suit) => `Масть: ${suit}`,
     penaltyBadge: (n) => `Штраф: +${n}`,
     legendHtml: (skipLbl, nineRev) => `🂡 <strong>Мау-Мау (32 карты):</strong> <strong>7</strong> = +2 &middot; <strong>${skipLbl}</strong> = пропуск &middot; <strong>J</strong> = выбор масти${nineRev ? ' &middot; <strong>9</strong> = разворот' : ''} &middot; На предпоследней карте жми <strong>Мау!</strong>`,
+    pageTitleXtreme: 'Mau Mau Xtreme - Schnaps Edition',
+    titleXtreme: 'Mau Mau Xtreme',
+    switcherMauMauXtremeName: 'Mau Mau Xtreme',
+    switcherMauMauXtremeDesc: 'Покерная колода (52) · 2=+2, 7=+7',
+    setupBadgeXtreme: 'MAU MAU XTREME',
+    yourTurnPenaltyTwoOrSeven: (n) => `Положите 2/7 или возьмите +${n}!`,
+    toastMustCounterTwoOrSeven: (n) => `Положите 2 или 7 – или возьмите ${n} карт!`,
+    toastNoTwoOnSeven: (n) => `Нельзя положить 2 на 7! Положите 7 или возьмите ${n}.`,
+    legendHtmlXtreme: (skipLbl, nineRev) => `🔥 <strong>Mau Mau Xtreme (52 карты):</strong> <strong>2</strong> = +2 &middot; <strong>7</strong> = +7 (7 на 2, но не наоборот) &middot; <strong>${skipLbl}</strong> = пропуск &middot; <strong>J</strong> = выбор масти${nineRev ? ' &middot; <strong>9</strong> = разворот' : ''} &middot; На предпоследней карте жми <strong>Мау!</strong>`,
     rulesSectionTitle: 'Правила Мау-Мау',
     ruleSkipCard: 'Карта пропуска:',
     ruleSkipAce: 'Туз (A)',
@@ -379,6 +417,15 @@ const MAUMAU_I18N = {
     activeSuitLabel: (suit) => `Färg: ${suit}`,
     penaltyBadge: (n) => `+${n} straffkort`,
     legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 kort):</strong> <strong>7</strong> = +2 &middot; <strong>${skipLbl}</strong> = stå över &middot; <strong>J</strong> = välj färg${nineRev ? ' &middot; <strong>9</strong> = byt riktning' : ''} &middot; Ropa <strong>Mau!</strong> på näst sista kortet`,
+    pageTitleXtreme: 'Mau Mau Xtreme - Schnaps Edition',
+    titleXtreme: 'Mau Mau Xtreme',
+    switcherMauMauXtremeName: 'Mau Mau Xtreme',
+    switcherMauMauXtremeDesc: 'Pokerlek (52 kort) · 2=+2, 7=+7',
+    setupBadgeXtreme: 'MAU MAU XTREME',
+    yourTurnPenaltyTwoOrSeven: (n) => `Lägg 2/7 eller dra +${n}!`,
+    toastMustCounterTwoOrSeven: (n) => `Lägg en 2 eller 7 – eller dra ${n} kort!`,
+    toastNoTwoOnSeven: (n) => `Du får inte lägga 2 på 7! Lägg en 7 eller dra ${n}.`,
+    legendHtmlXtreme: (skipLbl, nineRev) => `🔥 <strong>Mau Mau Xtreme (52 kort):</strong> <strong>2</strong> = +2 &middot; <strong>7</strong> = +7 (7 på 2, inte tvärtom) &middot; <strong>${skipLbl}</strong> = stå över &middot; <strong>J</strong> = välj färg${nineRev ? ' &middot; <strong>9</strong> = byt riktning' : ''} &middot; Ropa <strong>Mau!</strong> på näst sista kortet`,
     rulesSectionTitle: 'Mau Mau-regler',
     ruleSkipCard: 'Stå över-kort:',
     ruleSkipAce: 'Ess (A)',
@@ -453,6 +500,15 @@ const MAUMAU_I18N = {
     activeSuitLabel: (suit) => `Seme: ${suit}`,
     penaltyBadge: (n) => `+${n} penalità attiva`,
     legendHtml: (skipLbl, nineRev) => `🂡 <strong>Mau Mau (32 carte):</strong> <strong>7</strong> = +2 &middot; <strong>${skipLbl}</strong> = salta &middot; <strong>J</strong> = cambia seme${nineRev ? ' &middot; <strong>9</strong> = cambio giro' : ''} &middot; Chiama <strong>Mau!</strong> con 2 carte`,
+    pageTitleXtreme: 'Mau Mau Xtreme - Schnaps Edition',
+    titleXtreme: 'Mau Mau Xtreme',
+    switcherMauMauXtremeName: 'Mau Mau Xtreme',
+    switcherMauMauXtremeDesc: 'Mazzo poker (52) · 2=+2, 7=+7',
+    setupBadgeXtreme: 'MAU MAU XTREME',
+    yourTurnPenaltyTwoOrSeven: (n) => `Gioca 2/7 o pesca +${n}!`,
+    toastMustCounterTwoOrSeven: (n) => `Gioca un 2 o un 7 – o pesca ${n} carte!`,
+    toastNoTwoOnSeven: (n) => `Non puoi mettere un 2 su un 7! Gioca un 7 o pesca ${n}.`,
+    legendHtmlXtreme: (skipLbl, nineRev) => `🔥 <strong>Mau Mau Xtreme (52 carte):</strong> <strong>2</strong> = +2 &middot; <strong>7</strong> = +7 (7 su 2, non viceversa) &middot; <strong>${skipLbl}</strong> = salta &middot; <strong>J</strong> = cambia seme${nineRev ? ' &middot; <strong>9</strong> = cambio giro' : ''} &middot; Chiama <strong>Mau!</strong> con 2 carte`,
     rulesSectionTitle: 'Regole Mau Mau',
     ruleSkipCard: 'Carta salta turno:',
     ruleSkipAce: 'Asso (A)',
@@ -493,13 +549,13 @@ class MauMauGame {
     this.host = solitaireApp;
     this.lang = (solitaireApp && solitaireApp.lang) || 'de';
     this.active = false;
+    this.variant = 'classic';
 
     this.selectedOpponentIds = this.loadSelectedOpponents();
     this.draftOpponentIds = this.selectedOpponentIds.slice();
     this.rules = this.loadRules();
     this.playDirection = 1;
-    this.roundsPlayed = parseInt(localStorage.getItem(MAUMAU_STORAGE_KEYS.ROUNDS) || '0', 10) || 0;
-    this.winsCount = parseInt(localStorage.getItem(MAUMAU_STORAGE_KEYS.WINS) || '0', 10) || 0;
+    this.loadVariantStats();
 
     this.deck = [];
     this.discard = [];
@@ -576,11 +632,29 @@ class MauMauGame {
     if (this.dom.toggleNineReverses) this.dom.toggleNineReverses.checked = this.rules.nineReverses;
   }
 
+  isXtreme() {
+    return this.variant === 'xtreme';
+  }
+
+  getStatStorageKeys() {
+    return this.isXtreme()
+      ? { rounds: MAUMAU_STORAGE_KEYS.XTREME_ROUNDS, wins: MAUMAU_STORAGE_KEYS.XTREME_WINS }
+      : { rounds: MAUMAU_STORAGE_KEYS.ROUNDS, wins: MAUMAU_STORAGE_KEYS.WINS };
+  }
+
+  loadVariantStats() {
+    const keys = this.getStatStorageKeys();
+    this.roundsPlayed = parseInt(localStorage.getItem(keys.rounds) || '0', 10) || 0;
+    this.winsCount = parseInt(localStorage.getItem(keys.wins) || '0', 10) || 0;
+  }
+
   updateLegend() {
     const el = document.getElementById('mm-legend-text');
     if (el) {
       const skipLbl = this.rules.skipCard === '8' ? '8' : 'A';
-      el.innerHTML = this.t.legendHtml(skipLbl, this.rules.nineReverses);
+      el.innerHTML = this.isXtreme()
+        ? this.t.legendHtmlXtreme(skipLbl, this.rules.nineReverses)
+        : this.t.legendHtml(skipLbl, this.rules.nineReverses);
     }
   }
 
@@ -848,15 +922,19 @@ class MauMauGame {
     }
   }
 
-  activate() {
+  activate(variant = 'classic') {
+    const nextVariant = variant === 'xtreme' ? 'xtreme' : 'classic';
+    const variantChanged = this.variant !== nextVariant;
+    this.variant = nextVariant;
     this.active = true;
+    this.loadVariantStats();
     this.updateUIText();
     if (this.selectedOpponentIds.length === 0) {
       this.renderStats();
       this.openSetupModal();
       return;
     }
-    if (this.players.length === 0) {
+    if (variantChanged || this.players.length === 0) {
       this.startNewGame();
     } else {
       this.render();
@@ -1142,12 +1220,14 @@ class MauMauGame {
     setTxt('switcher-desc-solitaire', t.switcherSolitaireDesc);
     setTxt('switcher-name-maumau', t.switcherMauMauName);
     setTxt('switcher-desc-maumau', t.switcherMauMauDesc);
+    setTxt('switcher-name-maumau-xtreme', t.switcherMauMauXtremeName);
+    setTxt('switcher-desc-maumau-xtreme', t.switcherMauMauXtremeDesc);
     const switcherBtn = document.getElementById('btn-game-switcher');
     if (switcherBtn) switcherBtn.title = t.switcherTitle;
 
     if (this.active) {
-      setTxt('title-main', t.title);
-      document.title = t.pageTitle;
+      setTxt('title-main', this.isXtreme() ? t.titleXtreme : t.title);
+      document.title = this.isXtreme() ? t.pageTitleXtreme : t.pageTitle;
     }
 
     setTxt('label-mm-rounds', t.statRounds);
@@ -1166,7 +1246,7 @@ class MauMauGame {
       this.dom.btnChangeOpponents.textContent = t.btnChangeOpponents;
     }
 
-    setTxt('mm-setup-badge', t.setupBadge);
+    setTxt('mm-setup-badge', this.isXtreme() ? t.setupBadgeXtreme : t.setupBadge);
     setTxt('mm-setup-title', t.setupTitle);
     if (this.dom.setupSubtitle) {
       this.dom.setupSubtitle.textContent = t.setupSubtitle(this.draftOpponentIds.length);
@@ -1196,9 +1276,19 @@ class MauMauGame {
     this.updateLegend();
   }
 
-  buildSkatDeck() {
+  buildDeck() {
     const deck = [];
+    const lowRanks = this.isXtreme()
+      ? [
+          { rank: 2, label: '2' },
+          { rank: 3, label: '3' },
+          { rank: 4, label: '4' },
+          { rank: 5, label: '5' },
+          { rank: 6, label: '6' }
+        ]
+      : [];
     const mmRanks = [
+      ...lowRanks,
       { rank: 7, label: '7' },
       { rank: 8, label: '8' },
       { rank: 9, label: '9' },
@@ -1208,10 +1298,11 @@ class MauMauGame {
       { rank: 13, label: 'K' },
       { rank: 1, label: 'A' }
     ];
+    const prefix = this.isXtreme() ? 'mmx' : 'mm';
     SUITS.forEach((suitObj) => {
       mmRanks.forEach((r) => {
         deck.push({
-          id: `mm_${suitObj.name}_${r.rank}`,
+          id: `${prefix}_${suitObj.name}_${r.rank}`,
           suit: suitObj.name,
           color: suitObj.color,
           rank: r.rank,
@@ -1264,7 +1355,7 @@ class MauMauGame {
     if (this.dom.suitModal) this.dom.suitModal.classList.add('hidden');
     if (this.dom.winModal) this.dom.winModal.classList.add('hidden');
 
-    this.deck = this.buildSkatDeck();
+    this.deck = this.buildDeck();
     this.discard = [];
 
     const selectedMembers = this.selectedOpponentIds.map((id) => this.getRosterMember(id)).filter(Boolean);
@@ -1292,7 +1383,11 @@ class MauMauGame {
 
     const skipRank = this.getSkipRank();
     let starterIdx = this.deck.findIndex((c) =>
-      c.rank !== 7 && c.rank !== skipRank && c.rank !== 11 && (!this.rules.nineReverses || c.rank !== 9)
+      c.rank !== 7 &&
+      (!this.isXtreme() || c.rank !== 2) &&
+      c.rank !== skipRank &&
+      c.rank !== 11 &&
+      (!this.rules.nineReverses || c.rank !== 9)
     );
     if (starterIdx === -1) starterIdx = this.deck.length - 1;
     const starter = this.deck.splice(starterIdx, 1)[0];
@@ -1318,6 +1413,9 @@ class MauMauGame {
       if (this.rules.noFinishOnJack && card.rank === 11) return false;
     }
     if (this.pendingDrawCount > 0) {
+      if (this.isXtreme()) {
+        return top.rank === 2 ? (card.rank === 2 || card.rank === 7) : card.rank === 7;
+      }
       return card.rank === 7;
     }
     if (card.rank === 11) {
@@ -1458,7 +1556,13 @@ class MauMauGame {
       } else if (human.hand.length === 1 && this.rules.noFinishOnJack && card.rank === 11) {
         this.notify(this.t.toastNoFinishOnJack);
       } else if (this.pendingDrawCount > 0) {
-        this.notify(this.t.toastMustCounterSeven(this.pendingDrawCount));
+        if (this.isXtreme() && top && top.rank === 2) {
+          this.notify(this.t.toastMustCounterTwoOrSeven(this.pendingDrawCount));
+        } else if (this.isXtreme() && top && top.rank === 7 && card.rank === 2) {
+          this.notify(this.t.toastNoTwoOnSeven(this.pendingDrawCount));
+        } else {
+          this.notify(this.t.toastMustCounterSeven(this.pendingDrawCount));
+        }
       } else if (card.rank === 11 && this.rules.noJackOnJack && top && top.rank === 11) {
         this.notify(this.t.toastNoJackOnJack);
       } else {
@@ -1566,7 +1670,16 @@ class MauMauGame {
   }
 
   applyCardEffect(player, card) {
-    if (card.rank === 7) {
+    if (this.isXtreme()) {
+      if (card.rank === 2) {
+        this.pendingDrawCount += 2;
+        return { steps: 1, entryMeta: {}, skippedPlayer: null };
+      }
+      if (card.rank === 7) {
+        this.pendingDrawCount += 7;
+        return { steps: 1, entryMeta: {}, skippedPlayer: null };
+      }
+    } else if (card.rank === 7) {
       this.pendingDrawCount += 2;
       return { steps: 1, entryMeta: {}, skippedPlayer: null };
     }
@@ -1599,7 +1712,12 @@ class MauMauGame {
     const scored = playable.map((card) => {
       let score = this.getCardPenaltyPoints(card);
       if (card.rank === 11) score -= 25;
-      if (card.rank === 7 && this.pendingDrawCount === 0) score -= 4;
+      if (this.isXtreme()) {
+        if (card.rank === 2 && this.pendingDrawCount === 0) score -= 3;
+        if (card.rank === 7 && this.pendingDrawCount === 0) score -= 5;
+      } else if (card.rank === 7 && this.pendingDrawCount === 0) {
+        score -= 4;
+      }
       if (card.rank === skipRank) score += 4;
       if (player.hand.length === 2 && ((this.rules.noFinishOnAce && card.rank === 1) || (this.rules.noFinishOnJack && card.rank === 11))) {
         score += 35;
@@ -1751,11 +1869,12 @@ class MauMauGame {
     this.turnTransitioning = false;
     this.clearTimers();
 
+    const statKeys = this.getStatStorageKeys();
     this.roundsPlayed++;
-    localStorage.setItem(MAUMAU_STORAGE_KEYS.ROUNDS, String(this.roundsPlayed));
+    localStorage.setItem(statKeys.rounds, String(this.roundsPlayed));
     if (winner.isHuman) {
       this.winsCount++;
-      localStorage.setItem(MAUMAU_STORAGE_KEYS.WINS, String(this.winsCount));
+      localStorage.setItem(statKeys.wins, String(this.winsCount));
       if (this.host && this.host.sound) this.host.sound.playVictory();
       if (this.host && this.host.celebration) this.host.celebration.start();
     } else if (this.host && this.host.sound) {
@@ -2064,7 +2183,10 @@ class MauMauGame {
       if (cur && cur.isHuman && !this.roundOver && !this.turnTransitioning) {
         isHumanTurn = true;
         if (this.pendingDrawCount > 0) {
-          msg = this.t.yourTurnPenalty(this.pendingDrawCount);
+          const top = this.getTopDiscard();
+          msg = (this.isXtreme() && top && top.rank === 2)
+            ? this.t.yourTurnPenaltyTwoOrSeven(this.pendingDrawCount)
+            : this.t.yourTurnPenalty(this.pendingDrawCount);
         } else {
           msg = this.t.yourTurn;
         }
@@ -2157,9 +2279,9 @@ class MauMauGame {
     const { cardW, cardH, isMobile } = this.cardDims || this.applyCardDimensions();
 
     const maxStep = Math.round(cardW * 0.72);
-    const minStep = isMobile ? 22 : 28;
     const usableW = Math.max(cardW, containerW - 16);
-    const step = count <= 1 ? 0 : Math.max(minStep, Math.min(maxStep, Math.floor((usableW - cardW) / (count - 1))));
+    const fitStep = count <= 1 ? 0 : Math.max(10, Math.floor((usableW - cardW) / (count - 1)));
+    const step = count <= 1 ? 0 : Math.min(maxStep, fitStep);
     const totalSpan = count > 1 ? (count - 1) * step + cardW : cardW;
     const startLeft = Math.max(0, Math.round((containerW - totalSpan) / 2));
 
@@ -2180,8 +2302,9 @@ class MauMauGame {
 window.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('maumau-felt') && window.solitaireApp) {
     window.mauMauApp = new MauMauGame(window.solitaireApp);
-    if (window.solitaireApp.activeGame === 'maumau') {
-      window.solitaireApp.switchGame('maumau', false);
+    const ag = window.solitaireApp.activeGame;
+    if (ag === 'maumau' || ag === 'maumau-xtreme') {
+      window.solitaireApp.switchGame(ag, false);
     }
   }
 });

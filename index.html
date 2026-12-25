@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <link rel="preload" as="image" href="cards/back.webp" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="cards/clubs_11.webp" type="image/webp">
   <link rel="preload" as="image" href="cards/clubs_12.webp" type="image/webp">
@@ -46,6 +46,14 @@
               <span class="game-switcher-text">
                 <span class="game-switcher-name" id="switcher-name-maumau">Mau Mau</span>
                 <span class="game-switcher-desc" id="switcher-desc-maumau">Klassisches Skatblatt (32 Karten)</span>
+              </span>
+              <span class="game-switcher-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="game-switcher-item" data-game="maumau-xtreme" role="menuitem">
+              <span class="game-switcher-icon" aria-hidden="true">🔥</span>
+              <span class="game-switcher-text">
+                <span class="game-switcher-name" id="switcher-name-maumau-xtreme">Mau Mau Xtreme</span>
+                <span class="game-switcher-desc" id="switcher-desc-maumau-xtreme">Pokerblatt (52 Karten) · 2=+2, 7=+7</span>
               </span>
               <span class="game-switcher-check" aria-hidden="true">✓</span>
             </button>
@@ -647,8 +655,8 @@
   <!-- Canvas for celebration fireworks / confetti -->
   <canvas id="fireworks-canvas"></canvas>
 
-  <script src="script.js?v=9"></script>
-  <script src="maumau.js?v=14"></script>
+  <script src="script.js?v=10"></script>
+  <script src="maumau.js?v=15"></script>
   <script src="hearts.js?v=1"></script>
 </body>
 </html>

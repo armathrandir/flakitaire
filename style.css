@@ -1717,7 +1717,7 @@ body:not([data-game="solitaire"]) .solitaire-only {
   display: none !important;
 }
 
-body:not([data-game="maumau"]) .maumau-only {
+body:not([data-game="maumau"]):not([data-game="maumau-xtreme"]) .maumau-only {
   display: none !important;
 }
 

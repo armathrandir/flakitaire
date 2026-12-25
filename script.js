@@ -1952,7 +1952,7 @@ class SolitaireGame {
 
     const urlGame = new URLSearchParams(window.location.search).get('game');
     const storedGame = localStorage.getItem(STORAGE_KEYS.GAME_MODE);
-    const validGames = ['solitaire', 'maumau', 'hearts'];
+    const validGames = ['solitaire', 'maumau', 'maumau-xtreme', 'hearts'];
     const initialGame = validGames.includes(urlGame)
       ? urlGame
       : (validGames.includes(storedGame) ? storedGame : 'solitaire');
@@ -2354,7 +2354,7 @@ class SolitaireGame {
     window.addEventListener('resize', () => {
       clearTimeout(resizeDebounce);
       resizeDebounce = setTimeout(() => {
-        if (this.activeGame === 'maumau' && window.mauMauApp) {
+        if ((this.activeGame === 'maumau' || this.activeGame === 'maumau-xtreme') && window.mauMauApp) {
           window.mauMauApp.renderHand();
         } else if (this.activeGame === 'hearts' && window.heartsApp) {
           window.heartsApp.renderHand();
@@ -2366,7 +2366,7 @@ class SolitaireGame {
     });
 
     this.dom.btnNew.addEventListener('click', () => {
-      if (this.activeGame === 'maumau' && window.mauMauApp) {
+      if ((this.activeGame === 'maumau' || this.activeGame === 'maumau-xtreme') && window.mauMauApp) {
         window.mauMauApp.startNewGame();
       } else if (this.activeGame === 'hearts' && window.heartsApp) {
         window.heartsApp.startNewMatch();
@@ -2807,8 +2807,9 @@ class SolitaireGame {
   }
 
   switchGame(mode, persist = true) {
-    const validModes = ['solitaire', 'maumau', 'hearts'];
+    const validModes = ['solitaire', 'maumau', 'maumau-xtreme', 'hearts'];
     const targetMode = validModes.includes(mode) ? mode : 'solitaire';
+    const isMauMau = targetMode === 'maumau' || targetMode === 'maumau-xtreme';
     this.activeGame = targetMode;
     document.body.setAttribute('data-game', targetMode);
     if (persist) {
@@ -2821,20 +2822,20 @@ class SolitaireGame {
       });
     }
 
-    if (targetMode !== 'maumau' && window.mauMauApp && typeof window.mauMauApp.deactivate === 'function') {
+    if (!isMauMau && window.mauMauApp && typeof window.mauMauApp.deactivate === 'function') {
       window.mauMauApp.deactivate();
     }
     if (targetMode !== 'hearts' && window.heartsApp && typeof window.heartsApp.deactivate === 'function') {
       window.heartsApp.deactivate();
     }
 
-    if (targetMode === 'maumau') {
+    if (isMauMau) {
       this.pauseTimer();
       this.clearSelection();
       if (this.dom.winModal) this.dom.winModal.classList.add('hidden');
       if (this.dom.scoresModal) this.dom.scoresModal.classList.add('hidden');
       if (window.mauMauApp && typeof window.mauMauApp.activate === 'function') {
-        window.mauMauApp.activate();
+        window.mauMauApp.activate(targetMode === 'maumau-xtreme' ? 'xtreme' : 'classic');
       }
     } else if (targetMode === 'hearts') {
       this.pauseTimer();
@@ -2916,7 +2917,7 @@ class SolitaireGame {
 
     const urlGame = new URLSearchParams(window.location.search).get('game');
     const storedGame = localStorage.getItem(STORAGE_KEYS.GAME_MODE);
-    const validGames = ['solitaire', 'maumau', 'hearts'];
+    const validGames = ['solitaire', 'maumau', 'maumau-xtreme', 'hearts'];
     const initialGame = validGames.includes(urlGame)
       ? urlGame
       : (validGames.includes(storedGame) ? storedGame : 'solitaire');
